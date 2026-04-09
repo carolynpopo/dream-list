@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梦想清单 - 预览</title>
+    <style>
+        /* 熊太太风格配色 */
+        :root {
+            --parchment-bg: #F5E9CC;
+            --dark-brown: #4A2C0A;
+            --gold: #C8943A;
+            --warm-white: #FDFAF3;
+            --light-gold: #FFF4D6;
+            --sub-brown: #8B6840;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--parchment-bg);
+            color: var(--dark-brown);
+            min-height: 100vh;
+        }
+
+        /* 手机模拟容器 */
+        .phone-container {
+            max-width: 414px;
+            margin: 20px auto;
+            background: var(--warm-white);
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            min-height: 800px;
+        }
+
+        /* 顶部状态栏 */
+        .status-bar {
+            height: 44px;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            border-top: 1px solid rgba(200,148,58,0.2);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .nav-item.active {
+            color: var(--gold);
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+        }
+
+        /* 内容区域 */
+        .content {
+            padding: 0;
+            padding-bottom: 80px;
+            min-height: calc(100vh - 124px);
+        }
+
+        /* AppBar */
+        .app-bar {
+            background: var(--gold);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* 金字塔样式 */
+        .pyramid-section {
+            padding: 16px;
+        }
+
+        .pyramid-header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .crown-icon {
+            font-size: 40px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .main-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--dark-brown);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--sub-brown);
+        }
+
+        /* 汇总信息 */
+        .summary-bar {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 12px 16px;
+            padding: 12px 16px;
+            background: rgba(200,148,58,0.1);
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item .num {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .summary-item .label {
+            font-size: 11px;
+            color: var(--sub-brown);
+        }
+
+        .summary-item.link {
+            cursor: pointer;
+        }
+
+        .summary-item.link .num {
+            text-decoration: underline;
+        }
+
+        /* 已实现卡片 */
+        .achieved-card {
+            margin: 0 16px 16px;
+            background: var(--warm-white);
+            border: 1.5px solid rgba(200,148,58,0.5);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .achieved-header {
+            padding: 12px 16px;
+            background: rgba(76, 175, 80, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .achieved-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #4caf50;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .achieved-header .count {
+            font-size: 12px;
+            color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .achieved-list {
+            padding: 0;
+        }
+
+        .achieved-item {
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(200,148,58,0.1);
+        }
+
+        .achieved-item:last-child {
+            border-bottom: none;
+        }
+
+        .achieved-item .check {
+            color: #4caf50;
+        }
+
+        .achieved-item .title {
+            flex: 1;
+            font-size: 14px;
+            color: var(--dark-brown);
+        }
+
+        .achieved-item .date {
+            font-size: 11px;
+            color: var(--sub-brown);
+        }
+
+        .gold-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), var(--gold), transparent);
+            margin: 20px 40px;
+        }
+
+        /* 金字塔卡片 */
+        .level-card {
+            background: var(--warm-white);
+            border: 1.5px solid rgba(200,148,58,0.5);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(200,148,58,0.1);
+        }
+
+        .level-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(200,148,58,0.2);
+        }
+
+        .level-number {
+            width: 32px;
+            height: 32px;
+            background: var(--gold);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .level-info {
+            flex: 1;
+        }
+
+        .level-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--dark-brown);
+        }
+
+        .level-desc {
+            font-size: 11px;
+            color: var(--sub-brown);
+        }
+
+        .level-count {
+            padding: 4px 12px;
+            background: rgba(200,148,58,0.1);
+            border: 1px solid rgba(200,148,58,0.3);
+            border-radius: 12px;
+            font-size: 11px;
+            color: var(--gold);
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .expand-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px;
+            color: var(--gold);
+            font-size: 12px;
+            cursor: pointer;
+            border-top: 1px solid rgba(200,148,58,0.1);
+        }
+
+        .expand-btn:hover {
+            background: rgba(200,148,58,0.05);
+        }
+
+        /* 梦想列表 */
+        .dream-list {
+            padding: 0;
+        }
+
+        .dream-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(200,148,58,0.1);
+        }
+
+        .dream-item:last-child {
+            border-bottom: none;
+        }
+
+        .dream-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gold);
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .dream-title {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--dark-brown);
+        }
+
+        .dream-note {
+            font-size: 12px;
+            color: var(--sub-brown);
+            font-style: italic;
+        }
+
+        /* 底部金句 */
+        .quote-section {
+            margin: 20px 16px;
+            padding: 20px;
+            background: var(--warm-white);
+            border: 1px solid rgba(200,148,58,0.3);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .quote-icon {
+            color: var(--gold);
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .quote-text {
+            font-size: 13px;
+            font-style: italic;
+            color: var(--dark-brown);
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            font-size: 11px;
+            color: var(--sub-brown);
+        }
+
+        /* Tab切换 */
+        .tab-buttons {
+            display: flex;
+            background: var(--gold);
+            padding: 8px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* 储蓄罐页面 */
+        .savings-section {
+            padding: 20px;
+        }
+
+        .savings-card {
+            background: var(--warm-white);
+            border: 1.5px solid rgba(200,148,58,0.5);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .savings-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .savings-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(200,148,58,0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .savings-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark-brown);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(200,148,58,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gold);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--sub-brown);
+        }
+
+        /* FAB */
+        .fab {
+            position: absolute;
+            right: 20px;
+            bottom: 100px;
+            width: 56px;
+            height: 56px;
+            background: var(--gold);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            box-shadow: 0 4px 12px rgba(200,148,58,0.4);
+            cursor: pointer;
+        }
+
+        /* 番茄钟按钮 */
+        .pomodoro-btn {
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: rgba(200,148,58,0.1);
+            border: 1px solid rgba(200,148,58,0.3);
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pomodoro-btn:hover {
+            background: rgba(200,148,58,0.2);
+        }
+
+        .pomodoro-btn span {
+            color: var(--gold);
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        /* 番茄钟页面 */
+        .timer-section {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .timer-card {
+            background: var(--warm-white);
+            border: 1.5px solid rgba(200,148,58,0.5);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .timer-dream {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark-brown);
+            margin-bottom: 20px;
+        }
+
+        .timer-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 8px solid rgba(200,148,58,0.2);
+            border-top-color: var(--gold);
+            margin: 0 auto 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-time {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--dark-brown);
+        }
+
+        .timer-status {
+            font-size: 14px;
+            color: var(--sub-brown);
+        }
+
+        .timer-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .timer-dots .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(200,148,58,0.2);
+        }
+
+        .timer-dots .dot.active {
+            background: var(--gold);
+        }
+
+        .timer-count {
+            font-size: 12px;
+            color: var(--sub-brown);
+            margin-bottom: 20px;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .timer-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .timer-btn.reset {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .timer-btn.start {
+            background: var(--gold);
+            color: white;
+            font-weight: 600;
+        }
+
+        .timer-btn.skip {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        /* 番茄钟页面样式 */
+        .timer-header {
+            text-align: center;
+            padding: 20px 16px 10px;
+        }
+
+        .timer-header h2 {
+            font-size: 20px;
+            color: var(--dark-brown);
+            margin-bottom: 4px;
+        }
+
+        .timer-header p {
+            font-size: 13px;
+            color: var(--sub-brown);
+        }
+
+        .timer-start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--gold);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        /* 底部slogan */
+        .timer-slogan {
+            text-align: center;
+            padding: 16px;
+            background: rgba(200,148,58,0.1);
+            margin: 0 16px 16px;
+            border-radius: 12px;
+        }
+
+        .timer-slogan .main-slogan {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .timer-slogan .sub-slogan {
+            font-size: 13px;
+            color: var(--sub-brown);
+        }
+
+        /* 里程碑奖励 */
+        .milestone-section {
+            margin: 0 16px 16px;
+            padding: 16px;
+            background: var(--warm-white);
+            border: 1px solid rgba(200,148,58,0.3);
+            border-radius: 12px;
+        }
+
+        .milestone-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark-brown);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .milestone-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(200,148,58,0.1);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--dark-brown);
+        }
+
+        .milestone-item.completed {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        /* 统计表 */
+        .stats-section {
+            margin: 0 16px 16px;
+            padding: 16px;
+            background: var(--warm-white);
+            border: 1px solid rgba(200,148,58,0.3);
+            border-radius: 12px;
+        }
+
+        .stats-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark-brown);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: rgba(200,148,58,0.05);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .stats-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-item-icon {
+            font-size: 20px;
+        }
+
+        .stats-item-info h4 {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--dark-brown);
+        }
+
+        .stats-item-info p {
+            font-size: 11px;
+            color: var(--sub-brown);
+        }
+
+        .stats-item-progress {
+            text-align: right;
+        }
+
+        .stats-item-progress .hours {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        .stats-item-progress .book-count {
+            font-size: 11px;
+            color: var(--sub-brown);
+        }
+
+        /* Modal弹窗 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--warm-white);
+            padding: 20px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 320px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .milestone-edit-item {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .milestone-edit-item input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid rgba(200,148,58,0.3);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .milestone-edit-item input[type="number"] {
+            width: 70px;
+        }
+
+        .milestone-edit-item button {
+            padding: 8px 12px;
+            background: #ffebee;
+            border: none;
+            border-radius: 8px;
+            color: #c62828;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <!-- 状态栏 -->
+        <div class="status-bar">9:41</div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('pyramid')">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M4 10h16v2H4v-2zm0 4h16v2H4v-2zm0-8h16v2H4V6zm4 4l4-4 4 4h-3v4h-2v-4H8z"/>
+                </svg>
+                <span>101梦想清单</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('timer')">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+                </svg>
+                <span>番茄钟</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('savings')">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z"/>
+                </svg>
+                <span>梦想储蓄罐</span>
+            </div>
+        </div>
+
+        <!-- 梦想储蓄罐页面 -->
+        <div id="savings-page" class="content hidden">
+            <div class="app-bar">梦想储蓄罐</div>
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchSavingsTab('savings')">存钱</button>
+                <button class="tab-btn" onclick="switchSavingsTab('time')">存时间</button>
+                <button class="tab-btn" onclick="switchSavingsTab('future')">将来也许</button>
+            </div>
+
+            <div class="savings-section">
+                <div class="savings-card">
+                    <div class="savings-header">
+                        <div class="savings-icon">💰</div>
+                        <div class="savings-title">买一辆车</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 5%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>5.0%</span>
+                        <span>5000 / 100000 元</span>
+                    </div>
+                </div>
+
+                <div class="savings-card">
+                    <div class="savings-header">
+                        <div class="savings-icon">✈️</div>
+                        <div class="savings-title">去日本旅行</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>75.0%</span>
+                        <span>15000 / 20000 元</span>
+                    </div>
+                </div>
+
+                <!-- 存时间梦想卡片 -->
+                <div class="savings-card">
+                    <div class="savings-header">
+                        <div class="savings-icon">📚</div>
+                        <div class="savings-title">学英语</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 23%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>23.0%</span>
+                        <span>23 / 100 小时</span>
+                    </div>
+                    <div class="pomodoro-btn" onclick="switchTab('timer')">
+                        <span>🍅 开始专注计时</span>
+                    </div>
+                </div>
+
+                <!-- 底部金句 -->
+                <div class="quote-section">
+                                        <div class="quote-text">「梦想是一定要有的，因为它一定能实现」</div>
+                    <div class="quote-author">— 熊太太出品</div>
+                </div>
+            </div>
+
+
+            <div class="fab">+</div>
+        </div>
+
+        <!-- 番茄钟页面 -->
+        <div id="timer-page" class="content hidden">
+            <div class="app-bar">🍅 番茄钟</div>
+
+            <!-- 顶部标题 -->
+            <div class="timer-header">
+                <h2>⏰ 时间投资计划</h2>
+                <p>专注计时：<button class="timer-start-btn">🍅 开始计时</button></p>
+            </div>
+
+            <div class="timer-section">
+                <div class="timer-card">
+                    <div class="timer-dream">📚 学英语</div>
+                    <div class="timer-circle">
+                        <div class="timer-time">25:00</div>
+                        <div class="timer-status">准备开始</div>
+                    </div>
+                    <div class="timer-dots">
+                        <span class="dot active"></span>
+                        <span class="dot active"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                    <div class="timer-count">今日完成: 2 个番茄钟</div>
+                    <div class="timer-controls">
+                        <button class="timer-btn reset">↻ 重置</button>
+                        <button class="timer-btn start">▶ 开始</button>
+                        <button class="timer-btn skip">⏭ 跳过</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部Slogan -->
+            <div class="timer-slogan">
+                <div class="main-slogan">一万小时成为大师</div>
+                <div class="sub-slogan">专注，让你的效率提升 10 倍</div>
+            </div>
+
+            <!-- 里程碑奖励 -->
+            <div class="milestone-section">
+                <div class="milestone-title" style="justify-content: space-between;">
+                    <span>🏆 里程碑奖励</span>
+                    <span style="cursor:pointer;color:var(--gold);" onclick="editMilestones()">✏️ 编辑</span>
+                </div>
+                <div class="milestone-list" id="milestone-list">
+                    <div class="milestone-item completed" data-hours="10">✅ 10小时冰淇淋</div>
+                    <div class="milestone-item completed" data-hours="50">✅ 50小时 奶茶</div>
+                    <div class="milestone-item" data-hours="100">⏳ 100小时 运动手表</div>
+                    <div class="milestone-item" data-hours="500">⏳ 500小时 平板电脑</div>
+                    <div class="milestone-item" data-hours="1000">⏳ 1000小时 旅行</div>
+                </div>
+                <button onclick="addMilestone()" style="width:100%;margin-top:10px;padding:8px;background:rgba(200,148,58,0.1);border:1px dashed rgba(200,148,58,0.3);border-radius:8px;color:var(--gold);cursor:pointer;">+ 添加里程碑</button>
+            </div>
+
+            <!-- 里程碑编辑弹窗 -->
+            <div id="milestone-modal" class="modal hidden" onclick="closeMilestoneModal(event)">
+                <div class="modal-content" onclick="event.stopPropagation()">
+                    <h3 style="margin-bottom:16px;color:var(--dark-brown);">编辑里程碑</h3>
+                    <div id="milestone-edit-list"></div>
+                    <button onclick="addMilestoneItem()" style="width:100%;padding:8px;margin:10px 0;background:rgba(200,148,58,0.1);border:none;border-radius:8px;color:var(--gold);cursor:pointer;">+ 添加</button>
+                    <button onclick="saveMilestones()" style="width:100%;padding:12px;background:var(--gold);border:none;border-radius:8px;color:white;font-weight:600;cursor:pointer;">保存</button>
+                </div>
+            </div>
+
+            <!-- 统计表 -->
+            <div class="stats-section">
+                <div class="stats-title">📊 时间投资统计</div>
+                <div class="stats-list">
+                    <div class="stats-item" onclick="switchTab('savings')">
+                        <div class="stats-item-left">
+                            <span class="stats-item-icon">📚</span>
+                            <div class="stats-item-info">
+                                <h4>读100本书</h4>
+                                <p>第 12 本 · 累计 36 小时</p>
+                            </div>
+                        </div>
+                        <div class="stats-item-progress">
+                            <div class="hours">36h</div>
+                            <div class="book-count">12/100本</div>
+                        </div>
+                    </div>
+                    <div class="stats-item" onclick="switchTab('savings')">
+                        <div class="stats-item-left">
+                            <span class="stats-item-icon">🗣️</span>
+                            <div class="stats-item-info">
+                                <h4>学英语</h4>
+                                <p>累计 23 小时</p>
+                            </div>
+                        </div>
+                        <div class="stats-item-progress">
+                            <div class="hours">23h</div>
+                            <div class="book-count">23/100小时</div>
+                        </div>
+                    </div>
+                    <div class="stats-item" onclick="switchTab('savings')">
+                        <div class="stats-item-left">
+                            <span class="stats-item-icon">🧘</span>
+                            <div class="stats-item-info">
+                                <h4>瑜伽练习</h4>
+                                <p>累计 50 小时</p>
+                            </div>
+                        </div>
+                        <div class="stats-item-progress">
+                            <div class="hours">50h</div>
+                            <div class="book-count">50/100小时</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 101梦想清单页面 -->
+        <div id="pyramid-page" class="content">
+            <div class="pyramid-section">
+                <div class="pyramid-header">
+                    <div class="crown-icon">👑</div>
+                    <div class="main-title">如果一切皆有可能</div>
+                    <div class="subtitle">你最想拥有什么？</div>
+                </div>
+
+                <!-- 汇总信息 -->
+                <div class="summary-bar">
+                    <div class="summary-item">
+                        <div class="num">26</div>
+                        <div class="label">总梦想</div>
+                    </div>
+                    <div class="summary-item link" onclick="toggleAchieved()">
+                        <div class="num">3</div>
+                        <div class="label">已实现</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="num">2</div>
+                        <div class="label">2026年</div>
+                    </div>
+                </div>
+
+                <!-- 已实现梦想 -->
+                <div id="achieved-section" class="achieved-card hidden">
+                    <div class="achieved-header" onclick="toggleAchieved()">
+                        <h3>✅ 已实现梦想</h3>
+                        <span class="count">3个</span>
+                    </div>
+                    <div class="achieved-list">
+                        <div class="achieved-item">
+                            <span class="check">✓</span>
+                            <span class="title">考取驾照</span>
+                            <span class="date">2025年</span>
+                        </div>
+                        <div class="achieved-item">
+                            <span class="check">✓</span>
+                            <span class="title">第一次出国旅行</span>
+                            <span class="date">2025年</span>
+                        </div>
+                        <div class="achieved-item">
+                            <span class="check">✓</span>
+                            <span class="title">马拉松完赛</span>
+                            <span class="date">2026年</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gold-divider"></div>
+
+                <!-- 基础层 -->
+                <div class="level-card">
+                    <div class="level-header">
+                        <div class="level-number">1</div>
+                        <div class="level-info">
+                            <div class="level-name">根基层</div>
+                            <div class="level-desc">健康·财务·安全</div>
+                        </div>
+                        <div class="level-count" onclick="toggleExpand('foundation')">6个</div>
+                    </div>
+                    <div class="dream-list">
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">每年体检</div>
+                                <div class="dream-note">「保持健康」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">存一笔紧急备用金</div>
+                                <div class="dream-note">「6个月生活费」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">买一套房子</div>
+                                <div class="dream-note">「安定下来」</div>
+                            </div>
+                        </div>
+                        <!-- 更多折叠内容 -->
+                        <div id="foundation-more" class="hidden">
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">瑜伽练习</div>
+                                    <div class="dream-note">「100次」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">坚持早睡早起</div>
+                                    <div class="dream-note">「365天」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">学会游泳</div>
+                                    <div class="dream-note">「掌握技能」</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="foundation-btn" class="expand-btn" onclick="toggleExpand('foundation')">
+                            ▼ 查看更多
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 关系层 -->
+                <div class="level-card">
+                    <div class="level-header">
+                        <div class="level-number">2</div>
+                        <div class="level-info">
+                            <div class="level-name">关系层</div>
+                            <div class="level-desc">家庭·友情·爱情</div>
+                        </div>
+                        <div class="level-count" onclick="toggleExpand('relationship')">5个</div>
+                    </div>
+                    <div class="dream-list">
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">每周和家人通话</div>
+                                <div class="dream-note">「关心父母」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">维护老朋友关系</div>
+                                <div class="dream-note">「定期聚会」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">找到理想伴侣</div>
+                                <div class="dream-note">「建立家庭」</div>
+                            </div>
+                        </div>
+                        <!-- 更多折叠内容 -->
+                        <div id="relationship-more" class="hidden">
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">参加社交活动</div>
+                                    <div class="dream-note">「拓展人脉」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">学会表达情感</div>
+                                    <div class="dream-note">「情商提升」</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="relationship-btn" class="expand-btn" onclick="toggleExpand('relationship')">
+                            ▼ 查看更多
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成长层 -->
+                <div class="level-card">
+                    <div class="level-header">
+                        <div class="level-number">3</div>
+                        <div class="level-info">
+                            <div class="level-name">成长层</div>
+                            <div class="level-desc">技能·知识·心智</div>
+                        </div>
+                        <div class="level-count" onclick="toggleExpand('growth')">9个</div>
+                    </div>
+                    <div class="dream-list">
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">学会一门外语</div>
+                                <div class="dream-note">「英语或日语」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">读100本书</div>
+                                <div class="dream-note">「拓宽视野」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">考取专业证书</div>
+                                <div class="dream-note">「提升竞争力」</div>
+                            </div>
+                        </div>
+                        <!-- 更多折叠内容 -->
+                        <div id="growth-more" class="hidden">
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">学习编程</div>
+                                    <div class="dream-note">「掌握Python」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">写作输出</div>
+                                    <div class="dream-note">「每周一篇」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">学习投资理财</div>
+                                    <div class="dream-note">「理财知识」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">练习演讲</div>
+                                    <div class="dream-note">「公众表达」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">学习绘画</div>
+                                    <div class="dream-note">「艺术修养」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">掌握摄影</div>
+                                    <div class="dream-note">「记录生活」</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="growth-btn" class="expand-btn" onclick="toggleExpand('growth')">
+                            ▼ 查看更多
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 贡献层 -->
+                <div class="level-card">
+                    <div class="level-header">
+                        <div class="level-number">4</div>
+                        <div class="level-info">
+                            <div class="level-name">贡献层</div>
+                            <div class="level-desc">助人·传承·社会影响</div>
+                        </div>
+                        <div class="level-count" onclick="toggleExpand('contribution')">9个</div>
+                    </div>
+                    <div class="dream-list">
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">参与公益活动</div>
+                                <div class="dream-note">「帮助他人」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">培养下一代</div>
+                                <div class="dream-note">「mentorship」</div>
+                            </div>
+                        </div>
+                        <div class="dream-item">
+                            <div class="dream-checkbox"></div>
+                            <div>
+                                <div class="dream-title">留下人生著作</div>
+                                <div class="dream-note">「传承思想」</div>
+                            </div>
+                        </div>
+                        <!-- 更多折叠内容 -->
+                        <div id="contribution-more" class="hidden">
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">志愿服务</div>
+                                    <div class="dream-note">「社区服务」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">分享知识</div>
+                                    <div class="dream-note">「开公开课」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">创业投资</div>
+                                    <div class="dream-note">「支持创新」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">环保行动</div>
+                                    <div class="dream-note">「绿色生活」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">成为导师</div>
+                                    <div class="dream-note">「经验传承」</div>
+                                </div>
+                            </div>
+                            <div class="dream-item">
+                                <div class="dream-checkbox"></div>
+                                <div>
+                                    <div class="dream-title">建立慈善基金</div>
+                                    <div class="dream-note">「长期公益」</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="contribution-btn" class="expand-btn" onclick="toggleExpand('contribution')">
+                            ▼ 查看更多
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部金句 -->
+                <div class="quote-section">
+                                        <div class="quote-text">「梦想是可以有的，万一实现了呢」</div>
+                    <div class="quote-author">— 熊太太出品</div>
+                </div>
+            </div>
+
+            <div class="fab">+</div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            const savingsPage = document.getElementById('savings-page');
+            const pyramidPage = document.getElementById('pyramid-page');
+            const timerPage = document.getElementById('timer-page');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            // 隐藏所有页面
+            savingsPage.classList.add('hidden');
+            pyramidPage.classList.add('hidden');
+            if (timerPage) timerPage.classList.add('hidden');
+
+            // 移除所有active状态
+            navItems.forEach(item => item.classList.remove('active'));
+
+            // 新顺序: pyramid(0), timer(1), savings(2)
+            if (tab === 'pyramid') {
+                pyramidPage.classList.remove('hidden');
+                navItems[0].classList.add('active');
+            } else if (tab === 'timer') {
+                if (timerPage) timerPage.classList.remove('hidden');
+                navItems[1].classList.add('active');
+            } else if (tab === 'savings') {
+                savingsPage.classList.remove('hidden');
+                navItems[2].classList.add('active');
+            } else {
+                pyramidPage.classList.remove('hidden');
+                navItems[2].classList.add('active');
+            }
+        }
+
+        function switchSavingsTab(tab) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 折叠/展开功能
+        function toggleExpand(levelId) {
+            const moreItems = document.getElementById(levelId + '-more');
+            const btn = document.getElementById(levelId + '-btn');
+            if (moreItems.classList.contains('hidden')) {
+                moreItems.classList.remove('hidden');
+                btn.innerHTML = '▲ 收起';
+            } else {
+                moreItems.classList.add('hidden');
+                btn.innerHTML = '▼ 查看更多';
+            }
+        }
+
+        // 已实现梦想显示/隐藏
+        function toggleAchieved() {
+            const section = document.getElementById('achieved-section');
+            section.classList.toggle('hidden');
+        }
+
+        // 里程碑编辑
+        let milestones = [
+            {hours: 10, reward: '冰淇淋', completed: true},
+            {hours: 50, reward: '奶茶', completed: true},
+            {hours: 100, reward: '运动手表', completed: false},
+            {hours: 500, reward: '平板电脑', completed: false},
+            {hours: 1000, reward: '旅行', completed: false}
+        ];
+
+        function editMilestones() {
+            const modal = document.getElementById('milestone-modal');
+            const editList = document.getElementById('milestone-edit-list');
+            editList.innerHTML = milestones.map((m, i) => `
+                <div class="milestone-edit-item">
+                    <input type="number" value="${m.hours}" id="hours-${i}" placeholder="小时">
+                    <input type="text" value="${m.reward}" id="reward-${i}" placeholder="奖励">
+                    <button onclick="removeMilestone(${i})">×</button>
+                </div>
+            `).join('');
+            modal.classList.remove('hidden');
+        }
+
+        function addMilestoneItem() {
+            milestones.push({hours: 0, reward: '', completed: false});
+            editMilestones();
+        }
+
+        function removeMilestone(index) {
+            milestones.splice(index, 1);
+            editMilestones();
+        }
+
+        function saveMilestones() {
+            const list = document.getElementById('milestone-list');
+            list.innerHTML = milestones.map((m, i) => `
+                <div class="milestone-item ${m.completed ? 'completed' : ''}" data-hours="${m.hours}">
+                    ${m.completed ? '✅' : '⏳'} ${m.hours}小时 ${m.reward}
+                </div>
+            `).join('') + '<button onclick="addMilestone()" style="width:100%;margin-top:10px;padding:8px;background:rgba(200,148,58,0.1);border:1px dashed rgba(200,148,58,0.3);border-radius:8px;color:var(--gold);cursor:pointer;">+ 添加里程碑</button>';
+            document.getElementById('milestone-modal').classList.add('hidden');
+        }
+
+        function addMilestone() {
+            milestones.push({hours: 0, reward: '', completed: false});
+            const list = document.getElementById('milestone-list');
+            list.innerHTML = milestones.map((m, i) => `
+                <div class="milestone-item" data-hours="${m.hours}">
+                    ⏳ ${m.hours}小时 ${m.reward}
+                </div>
+            `).join('') + '<button onclick="addMilestone()" style="width:100%;margin-top:10px;padding:8px;background:rgba(200,148,58,0.1);border:1px dashed rgba(200,148,58,0.3);border-radius:8px;color:var(--gold);cursor:pointer;">+ 添加里程碑</button>';
+        }
+
+        function closeMilestoneModal(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

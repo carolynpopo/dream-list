@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梦想清单 - 熊太太</title>
+    <style>
+        :root {
+            --parchment-bg: #F5E9CC;
+            --dark-brown: #4A2C0A;
+            --gold: #C8943A;
+            --warm-white: #FDFAF3;
+            --light-gold: #FFF4D6;
+            --sub-brown: #8B6840;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--parchment-bg); color: var(--dark-brown); min-height: 100vh; }
+        .phone-container { max-width: 414px; margin: 0 auto; background: var(--warm-white); min-height: 100vh; position: relative; padding-bottom: 80px; }
+
+        /* 导航 */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 414px; margin: 0 auto; height: 70px; background: white; display: flex; align-items: center; justify-content: space-around; border-top: 1px solid rgba(200,148,58,0.2); z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: #999; transition: color 0.3s; padding: 8px 16px; }
+        .nav-item.active { color: var(--gold); }
+        .nav-item svg { width: 24px; height: 24px; }
+        .nav-item span { font-size: 11px; }
+
+        .content { display: none; padding-bottom: 80px; }
+        .content.active { display: block; }
+
+        .app-bar { background: var(--gold); color: white; padding: 16px; text-align: center; font-size: 18px; font-weight: 600; position: relative; }
+        .settings-btn { position: absolute; top: 12px; right: 12px; background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+
+        /* 使用说明 */
+        .guide-section { padding: 20px; }
+        .guide-card { background: var(--warm-white); border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1.5px solid rgba(200,148,58,0.3); }
+        .guide-card h3 { font-size: 16px; margin-bottom: 12px; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+        .guide-card p { font-size: 13px; color: var(--sub-brown); line-height: 1.6; margin-bottom: 8px; }
+        .guide-card ol { font-size: 13px; color: var(--sub-brown); padding-left: 20px; line-height: 1.8; }
+        .guide-step { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+        .guide-step-num { width: 24px; height: 24px; background: var(--gold); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+        .guide-step-text { font-size: 13px; line-height: 1.5; }
+
+        .skip-btn { display: block; width: 200px; margin: 20px auto; padding: 12px; background: var(--gold); color: white; border: none; border-radius: 25px; font-size: 14px; cursor: pointer; }
+
+        /* 金字塔 */
+        .pyramid-section { padding: 16px; }
+        .pyramid-header { text-align: center; padding: 16px 0; }
+        .crown-icon { font-size: 36px; color: var(--gold); }
+        .main-title { font-size: 20px; font-weight: bold; margin: 8px 0 4px; }
+        .subtitle { font-size: 14px; color: var(--sub-brown); }
+
+        .summary-bar { display: flex; justify-content: center; gap: 16px; margin: 0 16px 16px; padding: 12px; background: rgba(200,148,58,0.1); border-radius: 12px; }
+        .summary-item { text-align: center; }
+        .summary-item .num { font-size: 20px; font-weight: bold; color: var(--gold); }
+        .summary-item .label { font-size: 11px; color: var(--sub-brown); }
+        .summary-item.link { cursor: pointer; }
+        .summary-item.link .num { text-decoration: underline; }
+
+        .level-card { background: var(--warm-white); border: 1.5px solid rgba(200,148,58,0.5); border-radius: 16px; margin-bottom: 12px; overflow: hidden; }
+        .level-header { padding: 12px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(200,148,58,0.2); }
+        .level-number { width: 28px; height: 28px; background: var(--gold); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; }
+        .level-info { flex: 1; }
+        .level-name { font-size: 15px; font-weight: bold; }
+        .level-desc { font-size: 11px; color: var(--sub-brown); }
+        .level-count { padding: 4px 10px; background: rgba(200,148,58,0.1); border-radius: 10px; font-size: 11px; color: var(--gold); cursor: pointer; }
+
+        .expand-btn { padding: 10px; text-align: center; color: var(--gold); font-size: 12px; cursor: pointer; border-top: 1px solid rgba(200,148,58,0.1); }
+        .dream-item { padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(200,148,58,0.1); cursor: pointer; }
+        .dream-item:last-child { border-bottom: none; }
+        .dream-checkbox { width: 20px; height: 20px; border: 2px solid var(--gold); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; flex-shrink: 0; }
+        .dream-checkbox.checked { background: var(--gold); }
+        .dream-title { flex: 1; font-size: 14px; }
+        .dream-title.checked { text-decoration: line-through; color: var(--sub-brown); }
+        .dream-note { font-size: 12px; color: var(--sub-brown); font-style: italic; }
+        .dream-actions { display: flex; gap: 8px; }
+        .dream-action-btn { background: none; border: none; cursor: pointer; font-size: 16px; }
+
+        /* 分类标签 */
+        .category-tag { font-size: 10px; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+        .category-tag.savings { background: rgba(76,175,80,0.2); color: #4caf50; }
+        .category-tag.time { background: rgba(33,150,243,0.2); color: #2196f3; }
+        .category-tag.future { background: rgba(156,39,176,0.2); color: #9c27b0; }
+
+        /* 储蓄罐 */
+        .savings-section { padding: 16px; }
+        .tab-buttons { display: flex; background: var(--gold); padding: 8px; }
+        .tab-btn { flex: 1; padding: 10px; background: transparent; border: none; color: rgba(255,255,255,0.7); font-size: 13px; cursor: pointer; border-radius: 8px; }
+        .tab-btn.active { background: rgba(255,255,255,0.2); color: white; font-weight: 600; }
+
+        .savings-card { background: var(--warm-white); border: 1.5px solid rgba(200,148,58,0.5); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+        .savings-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .savings-icon { width: 36px; height: 36px; background: rgba(200,148,58,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .savings-title { font-size: 15px; font-weight: 600; }
+        .savings-subtitle { font-size: 11px; color: var(--sub-brown); }
+        .progress-bar { height: 8px; background: rgba(200,148,58,0.1); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+        .progress-fill { height: 100%; background: var(--gold); border-radius: 4px; }
+        .progress-text { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub-brown); }
+
+        .action-btns { display: flex; gap: 8px; margin-top: 12px; }
+        .action-btn { flex: 1; padding: 10px; border: none; border-radius: 20px; font-size: 13px; cursor: pointer; }
+        .action-btn.primary { background: var(--gold); color: white; }
+        .action-btn.secondary { background: rgba(200,148,58,0.1); color: var(--gold); }
+
+        .add-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: rgba(200,148,58,0.1); border: 1px dashed rgba(200,148,58,0.3); border-radius: 12px; color: var(--gold); cursor: pointer; margin-top: 12px; }
+
+        /* 番茄钟 */
+        .timer-header { text-align: center; padding: 20px 16px 10px; }
+        .timer-header h2 { font-size: 18px; margin-bottom: 12px; }
+        .timer-select-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--gold); color: white; border: none; border-radius: 20px; font-size: 13px; cursor: pointer; }
+
+        .timer-card { background: var(--warm-white); border: 1.5px solid rgba(200,148,58,0.5); border-radius: 20px; padding: 20px; text-align: center; margin: 0 16px; }
+        .timer-dream { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+        .timer-circle { width: 160px; height: 160px; border-radius: 50%; border: 8px solid rgba(200,148,58,0.2); border-top-color: var(--gold); margin: 0 auto 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .timer-time { font-size: 36px; font-weight: bold; }
+        .timer-status { font-size: 12px; color: var(--sub-brown); }
+        .timer-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; }
+        .timer-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(200,148,58,0.2); }
+        .timer-dots .dot.active { background: var(--gold); }
+        .timer-count { font-size: 12px; color: var(--sub-brown); margin-bottom: 12px; }
+        .timer-controls { display: flex; justify-content: center; gap: 10px; }
+        .timer-btn { padding: 10px 20px; border: none; border-radius: 20px; font-size: 13px; cursor: pointer; }
+        .timer-btn.reset { background: #f0f0f0; color: #666; }
+        .timer-btn.start { background: var(--gold); color: white; font-weight: 600; }
+        .timer-btn.skip { background: #e3f2fd; color: #1976d2; }
+
+        .timer-slogan { text-align: center; padding: 16px; margin: 16px; background: rgba(200,148,58,0.1); border-radius: 12px; }
+        .timer-slogan .main { font-size: 14px; font-weight: bold; color: var(--gold); }
+        .timer-slogan .sub { font-size: 12px; color: var(--sub-brown); }
+
+        .milestone-section { margin: 0 16px 16px; padding: 16px; background: var(--warm-white); border: 1px solid rgba(200,148,58,0.3); border-radius: 12px; }
+        .milestone-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; }
+        .milestone-edit { color: var(--gold); cursor: pointer; }
+        .milestone-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .milestone-item { font-size: 11px; padding: 6px 10px; background: rgba(200,148,58,0.1); border-radius: 15px; }
+        .milestone-item.completed { background: rgba(76,175,80,0.2); color: #4caf50; }
+
+        .stats-section { margin: 0 16px 16px; padding: 16px; background: var(--warm-white); border: 1px solid rgba(200,148,58,0.3); border-radius: 12px; }
+        .stats-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+        .stats-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(200,148,58,0.05); border-radius: 8px; margin-bottom: 8px; }
+        .stats-item-left { display: flex; align-items: center; gap: 10px; }
+        .stats-item-icon { font-size: 18px; }
+        .stats-item-info h4 { font-size: 13px; }
+        .stats-item-info p { font-size: 11px; color: var(--sub-brown); }
+        .stats-item-hours { font-size: 14px; font-weight: bold; color: var(--gold); }
+
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--warm-white); padding: 20px; border-radius: 16px; width: 90%; max-width: 340px; max-height: 80vh; overflow-y: auto; }
+        .modal-title { font-size: 16px; font-weight: bold; margin-bottom: 16px; }
+        .modal-input { width: 100%; padding: 12px; border: 1px solid rgba(200,148,58,0.3); border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
+        .modal-select { width: 100%; padding: 12px; border: 1px solid rgba(200,148,58,0.3); border-radius: 8px; font-size: 14px; margin-bottom: 12px; background: white; }
+        .modal-textarea { width: 100%; padding: 12px; border: 1px solid rgba(200,148,58,0.3); border-radius: 8px; font-size: 14px; margin-bottom: 12px; min-height: 60px; }
+        .modal-btn { width: 100%; padding: 12px; background: var(--gold); border: none; border-radius: 8px; color: white; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+        .modal-btn.secondary { background: #f0f0f0; color: #666; }
+
+        .fab { position: fixed; right: 20px; bottom: 90px; width: 56px; height: 56px; background: var(--gold); border-radius: 28px; display: flex; align-items: center; justify-content: center; color: white; font-size: 28px; box-shadow: 0 4px 12px rgba(200,148,58,0.4); cursor: pointer; z-index: 50; }
+        .hidden { display: none !important; }
+
+        /* 底部slogan */
+        .page-slogan { text-align: center; padding: 20px; font-size: 12px; color: var(--sub-brown); line-height: 1.6; }
+        .page-slogan .slogan-text { font-style: italic; }
+
+        /* 版本信息 */
+        .version-info { font-size: 11px; color: var(--sub-brown); text-align: center; padding: 12px; border-top: 1px solid rgba(200,148,58,0.1); margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <!-- 导航 -->
+        <div class="bottom-nav">
+            <div class="nav-item active" data-tab="guide"><span>使用说明</span></div>
+            <div class="nav-item" data-tab="pyramid"><span>梦想清单</span></div>
+            <div class="nav-item" data-tab="savings"><span>储蓄罐</span></div>
+            <div class="nav-item" data-tab="timer"><span>番茄钟</span></div>
+        </div>
+
+        <!-- 使用说明 -->
+        <div id="guide-page" class="content active">
+            <div class="app-bar">开启你的梦想人生 <button class="settings-btn" onclick="openSettings()">⚙️</button></div>
+            <div class="guide-section">
+                <div class="guide-card">
+                    <h3>📝 第一步：写下你的梦想</h3>
+                    <p>在「梦想清单」里写下你所有想完成的梦想。</p>
+                    <div class="guide-step">
+                        <div class="guide-step-num">1</div>
+                        <div class="guide-step-text">点击右下角 <b>+</b> 添加新梦想</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">2</div>
+                        <div class="guide-step-text">选择梦想属于哪个层次（健康/关系/成长/贡献）</div>
+                    </div>
+                </div>
+
+                <div class="guide-card">
+                    <h3>💰 第二步：分类到储蓄罐</h3>
+                    <p>每个梦想通过「梦想储蓄罐」，都可以实现落地。选择分类：</p>
+                    <ol>
+                        <li><b>存钱</b> - 如：购物、买房、旅行……提升生活品质的选择</li>
+                        <li><b>存时间</b> - 如：健身、学习…… 提升技能的项目</li>
+                        <li><b>将来也许</b> - 待定，先记录，每个打动你的梦想都先记录</li>
+                    </ol>
+                </div>
+
+                <div class="guide-card">
+                    <h3>🍅 第三步：用番茄钟记录</h3>
+                    <p>「存时间」的梦想可以用番茄钟计时：</p>
+                    <div class="guide-step">
+                        <div class="guide-step-num">1</div>
+                        <div class="guide-step-text">点击「番茄钟」页面</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">2</div>
+                        <div class="guide-step-text">选择要计时的梦想</div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="guide-step-num">3</div>
+                        <div class="guide-step-text">25分钟专注计时，自动累计时间</div>
+                    </div>
+                </div>
+
+                <div class="guide-card">
+                    <h3>🏆 里程碑奖励</h3>
+                    <p>完成一定时间投入后，给自己设置奖励！比如：</p>
+                    <p>📍 10小时 → 冰淇淋<br>📍 50小时 → 奶茶<br>📍 100小时 → 运动手表</p>
+                </div>
+
+                <button class="skip-btn" onclick="startApp()">开始使用 →</button>
+
+                <div class="version-info">V1.1</div>
+            </div>
+        </div>
+
+        <!-- 梦想清单 -->
+        <div id="pyramid-page" class="content">
+            <div class="app-bar">梦想清单 <button class="settings-btn" onclick="openSettings()">⚙️</button></div>
+            <div class="pyramid-section">
+                <div class="pyramid-header">
+                    <div class="crown-icon">👑</div>
+                    <div class="main-title">如果一切皆有可能</div>
+                    <div class="subtitle">你最想拥有什么？</div>
+                </div>
+
+                <div class="summary-bar">
+                    <div class="summary-item"><div class="num" id="total-dreams">0</div><div class="label">总梦想</div></div>
+                    <div class="summary-item"><div class="num" id="categorized-count">0</div><div class="label">已分类</div></div>
+                    <div class="summary-item"><div class="num" id="completed-count">0</div><div class="label">已完成</div></div>
+                </div>
+
+                <div id="pyramid-levels"></div>
+            </div>
+            <div class="fab" onclick="openAddDream()">+</div>
+            <div class="page-slogan">
+                <div class="slogan-text">"梦想还是要有的，万一实现了呢？"</div>
+                <div>熊太太出品</div>
+            </div>
+        </div>
+
+        <!-- 储蓄罐 -->
+        <div id="savings-page" class="content">
+            <div class="app-bar">梦想储蓄罐 <button class="settings-btn" onclick="openSettings()">⚙️</button></div>
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="savings">存钱</button>
+                <button class="tab-btn" data-tab="time">存时间</button>
+                <button class="tab-btn" data-tab="future">将来也许</button>
+            </div>
+            <div class="savings-section" id="savings-list"></div>
+            <div class="fab" onclick="openAddToSavings()">+</div>
+            <div class="page-slogan">
+                <div class="slogan-text">"梦想一定要有的，因为它一定能实现！"</div>
+                <div>熊太太出品</div>
+            </div>
+        </div>
+
+        <!-- 番茄钟 -->
+        <div id="timer-page" class="content">
+            <div class="app-bar">🍅 番茄钟 <button class="settings-btn" onclick="openSettings()">⚙️</button></div>
+
+            <div class="timer-header">
+                <h2>⏰ 时间投资计划</h2>
+                <button class="timer-select-btn" onclick="selectTimerDream()">🍅 选择梦想开始计时</button>
+            </div>
+
+            <div class="timer-card">
+                <div class="timer-dream" id="timer-dream-title">选择上方梦想开始</div>
+                <div class="timer-circle">
+                    <div class="timer-time" id="timer-display">25:00</div>
+                    <div class="timer-status" id="timer-status">准备开始</div>
+                </div>
+                <div class="timer-dots" id="timer-dots">
+                    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                </div>
+                <div class="timer-count" id="timer-count">今日: 0 番茄钟</div>
+                <div class="timer-controls">
+                    <button class="timer-btn reset" onclick="resetTimer()">↻</button>
+                    <button class="timer-btn start" id="timer-start-btn" onclick="toggleTimer()">▶</button>
+                    <button class="timer-btn skip" onclick="skipTimer()">⏭</button>
+                </div>
+            </div>
+
+            <div class="timer-slogan">
+                <div class="main">一万小时成为大师</div>
+                <div class="sub">专注，让你的效率提升10倍</div>
+            </div>
+
+            <div class="milestone-section">
+                <div class="milestone-title"><span>🏆 里程碑奖励</span><span class="milestone-edit" onclick="editMilestones()">✏️</span></div>
+                <div class="milestone-list" id="milestone-list"></div>
+            </div>
+
+            <div class="stats-section">
+                <div class="stats-title">📊 时间统计</div>
+                <div id="time-stats-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加梦想 -->
+    <div id="add-dream-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="add-dream-title">添加梦想</div>
+            <select class="modal-select" id="dream-level">
+                <option value="foundation">根基层 - 健康、财务、安全</option>
+                <option value="relationship">关系层 - 家庭、友情、爱情</option>
+                <option value="growth">成长层 - 技能、知识、心智</option>
+                <option value="contribution">贡献层 - 助人、传承、社会影响</option>
+            </select>
+            <input type="text" class="modal-input" id="dream-title-input" placeholder="梦想名称">
+            <input type="text" class="modal-input" id="dream-note-input" placeholder="备注（可选）">
+            <button class="modal-btn" id="save-dream-btn" onclick="saveDream()">保存</button>
+            <button class="modal-btn secondary" onclick="closeModal('add-dream-modal')">取消</button>
+        </div>
+    </div>
+
+    <!-- 梦想分类到储蓄罐 -->
+    <div id="categorize-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">选择分类</div>
+            <p style="font-size:13px;color:var(--sub-brown);margin-bottom:16px;">这个梦想落地方式是？</p>
+            <button class="modal-btn" style="background:#4caf50;margin-bottom:8px;" onclick="categorizeTo('savings')">💰 存钱</button>
+            <button class="modal-btn" style="background:#2196f3;margin-bottom:8px;" onclick="categorizeTo('time')">⏰ 存时间</button>
+            <button class="modal-btn" style="background:#9c27b0;" onclick="categorizeTo('future')">💭 将来也许</button>
+            <button class="modal-btn secondary" onclick="closeModal('categorize-modal')">取消</button>
+        </div>
+    </div>
+
+    <!-- 存钱/时间记录 -->
+    <div id="record-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="record-modal-title">记录进度</div>
+            <p id="dedicated-note" style="font-size:11px;color:#4caf50;margin-bottom:12px;display:none;">💡 专款专用，这笔钱专门用于实现这个梦想</p>
+            <input type="number" class="modal-input" id="record-amount" placeholder="金额/时间">
+            <input type="text" class="modal-input" id="record-note" placeholder="备注（可选）">
+            <button class="modal-btn" onclick="saveRecord()">保存</button>
+            <button class="modal-btn secondary" onclick="closeModal('record-modal')">取消</button>
+        </div>
+    </div>
+
+    <!-- 手动记录时间 -->
+    <div id="manual-time-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">记录时间投入</div>
+            <input type="number" class="modal-input" id="manual-hours" placeholder="小时">
+            <input type="text" class="modal-input" id="manual-note" placeholder="做了什么？如：看了第5章">
+            <button class="modal-btn" onclick="saveManualTime()">保存</button>
+            <button class="modal-btn secondary" onclick="closeModal('manual-time-modal')">取消</button>
+        </div>
+    </div>
+
+    <!-- 选择番茄钟梦想 -->
+    <div id="select-timer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">选择计时的梦想</div>
+            <div id="timer-dream-list" style="max-height:300px;overflow-y:auto;"></div>
+            <button class="modal-btn secondary" onclick="closeModal('select-timer-modal')">取消</button>
+        </div>
+    </div>
+
+    <!-- 设置 -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">设置</div>
+            <button class="modal-btn" onclick="exportData()">📤 导出数据</button>
+            <button class="modal-btn secondary" onclick="document.getElementById('import-file').click()">📥 导入数据</button>
+            <input type="file" id="import-file" style="display:none" onchange="importData(this)">
+            <button class="modal-btn secondary" onclick="showVersionInfo()">📋 版本更新说明</button>
+            <button class="modal-btn secondary" onclick="closeModal('settings-modal')">关闭</button>
+        </div>
+    </div>
+
+    <!-- 版本更新说明 -->
+    <div id="version-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">版本更新说明</div>
+            <div style="font-size:13px;color:var(--sub-brown);line-height:1.8;">
+                <p style="margin-bottom:12px;"><b>熊太太梦想清单 版本记录：</b></p>
+                <p>1、20260408 V1.0 Web端 首次完成部署，顺利对外发布</p>
+                <p>2、20260409 V1.1 补充使用说明，优化界面表述，增加清单与储蓄罐的关联</p>
+            </div>
+            <button class="modal-btn secondary" onclick="closeModal('version-modal')">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'dream_list_data_v2';
+        const LEVEL_NAMES = {
+            foundation: {name: '根基层', desc: '健康·财务·安全'},
+            relationship: {name: '关系层', desc: '家庭·友情·爱情'},
+            growth: {name: '成长层', desc: '技能·知识·心智'},
+            contribution: {name: '贡献层', desc: '助人·传承·社会影响'}
+        };
+
+        // 数据结构
+        let appData = {
+            dreams: [], // 101梦想
+            savings: { savings: [], time: [], future: [] }, // 储蓄罐
+            milestones: [
+                {hours: 10, reward: '冰淇淋', completed: false},
+                {hours: 50, reward: '奶茶', completed: false},
+                {hours: 100, reward: '运动手表', completed: false},
+                {hours: 500, reward: '平板电脑', completed: false},
+                {hours: 1000, reward: '旅行', completed: false}
+            ],
+            timeStats: {}, // 累计时间
+            timerDream: null,
+            todayPomodoros: 0
+        };
+
+        let currentDreamId = null;
+        let timerInterval = null;
+        let timerSeconds = 25 * 60;
+        let isTimerRunning = false;
+
+        // 初始化
+        function init() {
+            loadData();
+            if (appData.dreams.length === 0) {
+                showTab('guide');
+            } else {
+                startApp();
+            }
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const old = JSON.parse(saved);
+                // 兼容旧数据
+                appData = { ...appData, ...old };
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        // 导航
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => showTab(item.dataset.tab));
+        });
+
+        function showTab(tab) {
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tab + '-page').classList.add('active');
+            document.querySelector(`.nav-item[data-tab="${tab}"]`).classList.add('active');
+
+            if (tab === 'pyramid') renderPyramid();
+            if (tab === 'savings') renderSavings();
+            if (tab === 'timer') renderTimer();
+        }
+
+        function startApp() {
+            showTab('pyramid');
+            renderPyramid();
+        }
+
+        // 101清单
+        function renderPyramid() {
+            const container = document.getElementById('pyramid-levels');
+            const levels = ['foundation', 'relationship', 'growth', 'contribution'];
+
+            let html = '';
+            let total = appData.dreams.length;
+            let categorized = appData.dreams.filter(d => d.category).length;
+            let completed = appData.dreams.filter(d => d.completed).length;
+
+            document.getElementById('total-dreams').textContent = total;
+            document.getElementById('categorized-count').textContent = categorized;
+            document.getElementById('completed-count').textContent = completed;
+
+            levels.forEach((level, idx) => {
+                const dreams = appData.dreams.filter(d => d.level === level);
+                html += `
+                    <div class="level-card">
+                        <div class="level-header">
+                            <div class="level-number">${idx + 1}</div>
+                            <div class="level-info">
+                                <div class="level-name">${LEVEL_NAMES[level].name}</div>
+                                <div class="level-desc">${LEVEL_NAMES[level].desc}</div>
+                            </div>
+                            <div class="level-count">${dreams.length}个</div>
+                        </div>
+                        ${dreams.map(d => renderDreamItem(d)).join('')}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || '<p style="text-align:center;padding:40px;color:var(--sub-brown)">点击+添加第一个梦想</p>';
+        }
+
+        function renderDreamItem(dream) {
+            const catTag = dream.category ? `<span class="category-tag ${dream.category}">${dream.category === 'savings' ? '💰' : dream.category === 'time' ? '⏰' : '💭'}</span>` : '';
+            return `
+                <div class="dream-item" onclick="${dream.category ? '' : `categorizeDream(${dream.id})`}">
+                    <div class="dream-checkbox ${dream.completed ? 'checked' : ''}" onclick="event.stopPropagation();toggleComplete(${dream.id})">${dream.completed ? '✓' : ''}</div>
+                    <div style="flex:1">
+                        <div class="dream-title ${dream.completed ? 'checked' : ''}">${dream.title} ${catTag}</div>
+                        ${dream.note ? `<div class="dream-note">「${dream.note}」</div>` : ''}
+                    </div>
+                    <div class="dream-actions">
+                        <button class="dream-action-btn" onclick="event.stopPropagation();editDream(${dream.id})">✏️</button>
+                        <button class="dream-action-btn" onclick="event.stopPropagation();deleteDream(${dream.id})">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openAddDream() {
+            window.editingDreamId = null;
+            document.getElementById('add-dream-title').textContent = '添加梦想';
+            document.getElementById('dream-level').value = 'foundation';
+            document.getElementById('dream-title-input').value = '';
+            document.getElementById('dream-note-input').value = '';
+            document.getElementById('save-dream-btn').onclick = saveDream;
+            document.getElementById('add-dream-modal').classList.add('active');
+        }
+
+        function saveDream() {
+            const level = document.getElementById('dream-level').value;
+            const title = document.getElementById('dream-title-input').value.trim();
+            const note = document.getElementById('dream-note-input').value.trim();
+
+            if (!title) return alert('请输入梦想名称');
+
+            appData.dreams.push({
+                id: Date.now(),
+                level: level,
+                title: title,
+                note: note,
+                category: null,
+                completed: false,
+                progress: 0,
+                target: level === 'savings' ? 10000 : 100,
+                unit: level === 'savings' ? '元' : '小时'
+            });
+
+            saveData();
+            closeModal('add-dream-modal');
+            renderPyramid();
+        }
+
+        function editDream(id) {
+            const dream = appData.dreams.find(d => d.id === id);
+            if (!dream) return;
+
+            // 保存当前要编辑的梦想ID用于后续更新
+            window.editingDreamId = id;
+            document.getElementById('add-dream-title').textContent = '编辑梦想';
+            document.getElementById('dream-level').value = dream.level;
+            document.getElementById('dream-title-input').value = dream.title;
+            document.getElementById('dream-note-input').value = dream.note || '';
+            document.getElementById('save-dream-btn').onclick = saveEditedDream;
+            // 打开模态框
+            document.getElementById('add-dream-modal').classList.add('active');
+        }
+
+        function saveEditedDream() {
+            const level = document.getElementById('dream-level').value;
+            const title = document.getElementById('dream-title-input').value.trim();
+            const note = document.getElementById('dream-note-input').value.trim();
+
+            if (!title) return alert('请输入梦想名称');
+
+            const oldDream = appData.dreams.find(d => d.id === window.editingDreamId);
+            if (oldDream) {
+                oldDream.level = level;
+                oldDream.title = title;
+                oldDream.note = note;
+
+                // 同步更新储蓄罐中的标题
+                ['savings', 'time', 'future'].forEach(cat => {
+                    appData.savings[cat].forEach(item => {
+                        if (item.id === oldDream.id) {
+                            item.title = title;
+                        }
+                    });
+                });
+            }
+
+            delete window.editingDreamId;
+            saveData();
+            closeModal('add-dream-modal');
+            renderPyramid();
+        }
+
+        function deleteDream(id) {
+            if (!confirm('确定删除这个梦想？')) return;
+
+            const dream = appData.dreams.find(d => d.id === id);
+            // 从储蓄罐中同步删除
+            if (dream && dream.category) {
+                appData.savings[dream.category] = appData.savings[dream.category].filter(item => item.id !== id);
+            }
+
+            appData.dreams = appData.dreams.filter(d => d.id !== id);
+            saveData();
+            renderPyramid();
+        }
+
+        function toggleComplete(id) {
+            const dream = appData.dreams.find(d => d.id === id);
+            if (dream) {
+                dream.completed = !dream.completed;
+                saveData();
+                renderPyramid();
+            }
+        }
+
+        // 分类到储蓄罐
+        let dreamToCategorize = null;
+
+        function categorizeDream(id) {
+            const dream = appData.dreams.find(d => d.id === id);
+            if (!dream) return;
+            dreamToCategorize = dream;
+            document.getElementById('categorize-modal').classList.add('active');
+        }
+
+        function categorizeTo(category) {
+            if (!dreamToCategorize) return;
+
+            const dream = typeof dreamToCategorize === 'object' ? dreamToCategorize : appData.dreams.find(d => d.id === dreamToCategorize);
+            if (!dream) return;
+
+            dream.category = category;
+
+            // 添加到储蓄罐
+            const item = {
+                id: dream.id,
+                title: dream.title,
+                target: dream.target || (category === 'savings' ? 10000 : 100),
+                current: 0,
+                unit: category === 'savings' ? '元' : '小时'
+            };
+
+            appData.savings[category].push(item);
+            saveData();
+            closeModal('categorize-modal');
+            renderPyramid();
+        }
+
+        // 储蓄罐
+        function renderSavings() {
+            const activeTab = document.querySelector('#savings-page .tab-btn.active').dataset.tab;
+            const list = appData.savings[activeTab] || [];
+            const container = document.getElementById('savings-list');
+
+            const icons = {savings: '💰', time: '⏰', future: '💭'};
+
+            if (list.length === 0) {
+                container.innerHTML = `<p style="text-align:center;padding:40px;color:var(--sub-brown)">暂无梦想<br>点击+从101清单选择</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map(d => {
+                const progress = d.target > 0 ? Math.min((d.current / d.target * 100), 100).toFixed(1) : 0;
+                return `
+                    <div class="savings-card">
+                        <div class="savings-header">
+                            <div class="savings-icon">${icons[activeTab]}</div>
+                            <div>
+                                <div class="savings-title">${d.title}</div>
+                                <div class="savings-subtitle">${d.current} / ${d.target} ${d.unit}</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+                        <div class="progress-text"><span>${progress}%</span><span>${d.current} / ${d.target} ${d.unit}</span></div>
+                        <div class="action-btns">
+                            ${activeTab === 'savings' ? `<button class="action-btn primary" onclick="openRecord('${activeTab}',${d.id})">💰 存入</button>` : ''}
+                            ${activeTab === 'time' ? `<button class="action-btn primary" onclick="openManualTime(${d.id})">⏰ 记录时间</button>` : ''}
+                            <button class="action-btn secondary" onclick="viewProgress('${activeTab}',${d.id})">📊 详情</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.querySelectorAll('#savings-page .tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#savings-page .tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderSavings();
+            });
+        });
+
+        let currentRecordId = null;
+        let currentRecordType = null;
+
+        function openRecord(type, id) {
+            currentRecordType = type;
+            currentRecordId = id;
+            document.getElementById('record-modal-title').textContent = type === 'savings' ? '💰 存入金额' : '⏰ 记录时间';
+            document.getElementById('record-amount').placeholder = type === 'savings' ? '金额' : '小时';
+            document.getElementById('record-amount').value = '';
+            document.getElementById('record-note').value = '';
+            // 存钱时显示专款专用提示
+            const dedicatedNote = document.getElementById('dedicated-note');
+            dedicatedNote.style.display = type === 'savings' ? 'block' : 'none';
+            document.getElementById('record-modal').classList.add('active');
+        }
+
+        function saveRecord() {
+            const amount = parseFloat(document.getElementById('record-amount').value);
+            if (!amount || amount <= 0) return alert('请输入有效金额');
+
+            const item = appData.savings[currentRecordType].find(d => d.id === currentRecordId);
+            if (item) {
+                item.current += amount;
+                saveData();
+            }
+            closeModal('record-modal');
+            renderSavings();
+        }
+
+        function openManualTime(id) {
+            currentRecordId = id;
+            document.getElementById('manual-hours').value = '';
+            document.getElementById('manual-note').value = '';
+            document.getElementById('manual-time-modal').classList.add('active');
+        }
+
+        function saveManualTime() {
+            const hours = parseFloat(document.getElementById('manual-hours').value);
+            const note = document.getElementById('manual-note').value.trim();
+
+            if (!hours || hours <= 0) return alert('请输入有效时间');
+
+            const item = appData.savings.time.find(d => d.id === currentRecordId);
+            if (item) {
+                item.current += hours;
+                // 记录统计
+                if (!appData.timeStats[item.title]) appData.timeStats[item.title] = 0;
+                appData.timeStats[item.title] += hours;
+                saveData();
+            }
+            closeModal('manual-time-modal');
+            renderSavings();
+        }
+
+        function viewProgress(type, id) {
+            // 可以扩展详情页
+            alert('详情功能开发中...');
+        }
+
+        function openAddToSavings() {
+            // 跳转到101清单选择
+            showTab('pyramid');
+        }
+
+        // 番茄钟
+        function selectTimerDream() {
+            const timeDreams = appData.savings.time;
+            const list = document.getElementById('timer-dream-list');
+
+            if (timeDreams.length === 0) {
+                list.innerHTML = '<p style="text-align:center;padding:20px;color:var(--sub-brown)">暂无存时间的梦想<br>请先去储蓄罐添加</p>';
+            } else {
+                list.innerHTML = timeDreams.map(d => `
+                    <div class="dream-item" onclick="startTimerFor('${d.title}')">
+                        <div class="dream-checkbox"></div>
+                        <div class="dream-title">${d.title}</div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('select-timer-modal').classList.add('active');
+        }
+
+        function startTimerFor(title) {
+            appData.timerDream = title;
+            document.getElementById('timer-dream-title').textContent = '🎯 ' + title;
+            closeModal('select-timer-modal');
+        }
+
+        function toggleTimer() {
+            if (isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (!appData.timerDream) {
+                selectTimerDream();
+                return;
+            }
+
+            isTimerRunning = true;
+            document.getElementById('timer-start-btn').textContent = '⏸';
+            document.getElementById('timer-status').textContent = '专注中...';
+
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                if (timerSeconds <= 0) {
+                    completePomodoro();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            document.getElementById('timer-start-btn').textContent = '▶';
+            document.getElementById('timer-status').textContent = '已暂停';
+            clearInterval(timerInterval);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+            document.getElementById('timer-status').textContent = '准备开始';
+        }
+
+        function skipTimer() {
+            completePomodoro();
+        }
+
+        function completePomodoro() {
+            pauseTimer();
+            appData.todayPomodoros++;
+
+            // 累计时间
+            if (appData.timerDream) {
+                if (!appData.timeStats[appData.timerDream]) appData.timeStats[appData.timerDream] = 0;
+                appData.timeStats[appData.timerDream] += 25;
+
+                // 更新储蓄罐进度
+                const item = appData.savings.time.find(d => d.title === appData.timerDream);
+                if (item) item.current += 25;
+
+                // 检查里程碑
+                const totalHours = Object.values(appData.timeStats).reduce((a, b) => a + b, 0);
+                appData.milestones.forEach(m => {
+                    if (!m.completed && totalHours >= m.hours) {
+                        m.completed = true;
+                        alert(`🎉 恭喜达成里程碑：${m.hours}小时 - ${m.reward}！`);
+                    }
+                });
+            }
+
+            saveData();
+            timerSeconds = 25 * 60;
+            updateTimerDisplay();
+            document.getElementById('timer-status').textContent = '完成！';
+            renderTimer();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            document.getElementById('timer-display').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function renderTimer() {
+            // 里程碑
+            document.getElementById('milestone-list').innerHTML = appData.milestones.map(m => `
+                <div class="milestone-item ${m.completed ? 'completed' : ''}">${m.completed ? '✅' : '⏳'} ${m.hours}小时 ${m.reward}</div>
+            `).join('');
+
+            // 统计
+            const stats = appData.timeStats;
+            document.getElementById('time-stats-list').innerHTML = Object.entries(stats).map(([title, hours]) => `
+                <div class="stats-item">
+                    <div class="stats-item-left">
+                        <span class="stats-item-icon">⏰</span>
+                        <div class="stats-item-info"><h4>${title}</h4></div>
+                    </div>
+                    <div class="stats-item-hours">${hours}小时</div>
+                </div>
+            `).join('') || '<p style="text-align:center;padding:20px;color:var(--sub-brown)">暂无记录</p>';
+
+            // 番茄钟计数
+            document.getElementById('timer-count').textContent = `今日: ${appData.todayPomodoros} 番茄钟`;
+
+            // 番茄点
+            document.querySelectorAll('#timer-dots .dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i < (appData.todayPomodoros % 4));
+            });
+        }
+
+        function editMilestones() {
+            alert('里程碑编辑功能开发中...');
+        }
+
+        // 设置
+        function openSettings() {
+            document.getElementById('settings-modal').classList.add('active');
+        }
+
+        function showVersionInfo() {
+            closeModal('settings-modal');
+            document.getElementById('version-modal').classList.add('active');
+        }
+
+        function exportData() {
+            const data = JSON.stringify(appData, null, 2);
+            const blob = new Blob([data], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dream_list_backup.json';
+            a.click();
+            alert('数据已导出！');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    appData = JSON.parse(e.target.result);
+                    saveData();
+                    alert('导入成功！');
+                    location.reload();
+                } catch (err) {
+                    alert('导入失败');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        init();
+    </script>
+</body>
+</html>
