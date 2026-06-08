@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>自律打卡</title>
+<style>
+:root {
+  --parchment: #F5E9CC;
+  --surface: #FDFAF3;
+  --surface-strong: #FFFFFF;
+  --gold: #C8943A;
+  --gold-light: #E8D5A3;
+  --gold-dark: #9A7028;
+  --text: #2C2418;
+  --muted: #8C7A60;
+  --line: rgba(200, 148, 58, 0.24);
+  --shadow: 0 8px 24px rgba(44, 36, 24, 0.08);
+  --foundation: #639922;
+  --foundation-bg: #EAF3DE;
+  --relationship: #D4537E;
+  --relationship-bg: #FBEAF0;
+  --growth: #378ADD;
+  --growth-bg: #E6F1FB;
+  --contribution: #7F77DD;
+  --contribution-bg: #EEEDFE;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--parchment);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; }
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background:
+    radial-gradient(circle at 12% 4%, rgba(255,255,255,0.45), transparent 22%),
+    var(--parchment);
+  padding-bottom: 82px;
+  position: relative;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 18px 16px 14px;
+  background: linear-gradient(135deg, #2C2418, #4A3F2F);
+  color: var(--gold-light);
+  box-shadow: 0 8px 22px rgba(44,36,24,0.18);
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title-block h1 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.title-block p {
+  margin: 5px 0 0;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(232,213,163,0.45);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.08);
+  color: var(--gold-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.content {
+  display: none;
+  padding: 16px;
+}
+
+.content.active { display: block; }
+
+.card {
+  background: rgba(253,250,243,0.94);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.section-title span:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.date-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--gold-dark);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.date-pill {
+  flex: 1;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.date-main {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.date-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.summary-card {
+  text-align: center;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.78), rgba(253,250,243,0.94)),
+    var(--surface);
+}
+
+.summary-label {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.summary-rate {
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--gold-dark);
+}
+
+.summary-count {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.progress-track {
+  height: 10px;
+  background: #EDE4D2;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--gold);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.layer-list {
+  display: grid;
+  gap: 9px;
+}
+
+.layer-row {
+  display: grid;
+  grid-template-columns: 68px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+}
+
+.layer-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.layer-desc {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.layer-bar {
+  height: 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #EDE4D2;
+}
+
+.layer-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  width: 0%;
+  transition: width 0.25s ease;
+}
+
+.layer-num {
+  font-size: 12px;
+  text-align: right;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.habit-list {
+  display: grid;
+  gap: 10px;
+}
+
+.habit-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.62);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  min-height: 58px;
+}
+
+.habit-item:active { transform: scale(0.99); }
+
+.status-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid #D4C7AE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 900;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.habit-title {
+  min-width: 0;
+}
+
+.habit-name {
+  display: block;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.habit-hint {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.layer-pill {
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.habit-item.done .status-box {
+  background: var(--foundation);
+  border-color: var(--foundation);
+}
+
+.habit-item.skip .status-box {
+  background: #C95B4A;
+  border-color: #C95B4A;
+}
+
+.habit-item.rest .status-box {
+  background: #958A78;
+  border-color: #958A78;
+}
+
+.empty-state {
+  padding: 22px 14px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.primary-btn, .ghost-btn, .small-btn {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--gold);
+  color: #fff;
+}
+
+.ghost-btn {
+  width: 100%;
+  padding: 11px 14px;
+  color: var(--gold-dark);
+  background: rgba(200,148,58,0.11);
+  border-color: rgba(200,148,58,0.26);
+}
+
+.small-btn {
+  padding: 7px 9px;
+  color: var(--gold-dark);
+  background: rgba(200,148,58,0.10);
+  border-color: rgba(200,148,58,0.24);
+  font-size: 12px;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-width: 430px;
+  height: 70px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgba(255,255,255,0.96);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -8px 26px rgba(44,36,24,0.08);
+}
+
+.nav-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.nav-btn.active {
+  color: var(--gold-dark);
+}
+
+.nav-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 3px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+}
+
+.nav-btn.active .nav-icon {
+  background: rgba(200,148,58,0.14);
+  border-color: rgba(200,148,58,0.24);
+}
+
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.heat-cell {
+  aspect-ratio: 1;
+  min-height: 29px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: rgba(44,36,24,0.72);
+  background: #EDE4D2;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.metric {
+  text-align: center;
+  padding: 12px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.55);
+}
+
+.metric-num {
+  font-size: 21px;
+  color: var(--gold-dark);
+  font-weight: 900;
+}
+
+.metric-label {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ranking {
+  display: grid;
+  gap: 9px;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: 1fr 42px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.rank-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 750;
+}
+
+.rank-score {
+  text-align: right;
+  color: var(--gold-dark);
+  font-weight: 900;
+}
+
+.insight {
+  margin-top: 12px;
+  padding: 11px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(200,148,58,0.11);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.share-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.share-head {
+  padding: 18px 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #2C2418, #4A3F2F);
+  color: var(--gold-light);
+}
+
+.share-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.share-head p {
+  margin: 6px 0 0;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.share-body {
+  padding: 16px;
+}
+
+.share-rate {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.share-rate strong {
+  display: block;
+  color: var(--gold-dark);
+  font-size: 42px;
+  line-height: 1;
+}
+
+.share-quote {
+  margin-top: 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(44,36,24,0.58);
+}
+
+.modal.show { display: flex; }
+
+.modal-panel {
+  width: 100%;
+  max-width: 430px;
+  max-height: 92vh;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 12px 12px 0 0;
+  padding: 16px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.close-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.field {
+  margin-bottom: 12px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.field input, .field select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  padding: 10px 11px;
+  outline: none;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.choice {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--gold-dark);
+  background: rgba(200,148,58,0.10);
+  cursor: pointer;
+  font-weight: 850;
+}
+
+.choice.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.edit-list {
+  display: grid;
+  gap: 10px;
+}
+
+.edit-item {
+  display: grid;
+  grid-template-columns: 1fr 96px 32px;
+  gap: 8px;
+  align-items: center;
+  padding: 9px;
+  border-radius: 8px;
+  background: rgba(200,148,58,0.08);
+  border: 1px solid var(--line);
+}
+
+.edit-item input, .edit-item select {
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  background: #fff;
+}
+
+.delete-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(201,91,74,0.34);
+  color: #A64032;
+  background: rgba(201,91,74,0.10);
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.setup-copy {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: -4px 0 14px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  z-index: 200;
+  transform: translateX(-50%);
+  display: none;
+  max-width: 320px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: rgba(44,36,24,0.9);
+  color: #fff;
+  font-size: 13px;
+}
+
+.toast.show { display: block; }
+
+.foundation { color: var(--foundation); }
+.relationship { color: var(--relationship); }
+.growth { color: var(--growth); }
+.contribution { color: var(--contribution); }
+
+.pill-foundation { color: var(--foundation); background: var(--foundation-bg); }
+.pill-relationship { color: var(--relationship); background: var(--relationship-bg); }
+.pill-growth { color: var(--growth); background: var(--growth-bg); }
+.pill-contribution { color: var(--contribution); background: var(--contribution-bg); }
+
+.fill-foundation { background: var(--foundation); }
+.fill-relationship { background: var(--relationship); }
+.fill-growth { background: var(--growth); }
+.fill-contribution { background: var(--contribution); }
+
+@media (min-width: 520px) {
+  body {
+    background: #EEE7D8;
+  }
+
+  .phone {
+    min-height: 844px;
+    margin-top: 24px;
+    margin-bottom: 24px;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 22px 60px rgba(44,36,24,0.18);
+  }
+
+  .bottom-nav {
+    position: sticky;
+    border-radius: 0 0 22px 22px;
+  }
+}
+</style>
+</head>
+<body>
+<main class="phone">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="title-block">
+        <h1 id="page-title">自律打卡</h1>
+        <p id="page-subtitle">把梦想落到今天的一小步</p>
+      </div>
+      <button class="icon-btn" type="button" onclick="openEditModal()" aria-label="编辑打卡项">⚙</button>
+    </div>
+  </header>
+
+  <section id="today-view" class="content active">
+    <div class="date-nav">
+      <button class="date-btn" type="button" onclick="shiftDate(-1)" aria-label="前一天">‹</button>
+      <button class="date-pill" type="button" onclick="goToday()" aria-label="回到今天">
+        <span class="date-main" id="date-main"></span>
+        <span class="date-sub" id="date-sub"></span>
+      </button>
+      <button class="date-btn" type="button" onclick="shiftDate(1)" aria-label="后一天">›</button>
+    </div>
+
+    <article class="card summary-card">
+      <div class="summary-label">今日完成率</div>
+      <div class="summary-rate" id="today-rate">0%</div>
+      <div class="summary-count" id="today-count">已完成 0/0</div>
+      <div class="progress-track"><div class="progress-fill" id="today-progress"></div></div>
+    </article>
+
+    <article class="card">
+      <h2 class="section-title"><span>人生金字塔积累</span><span>今天落在哪一层</span></h2>
+      <div class="layer-list" id="today-layers"></div>
+    </article>
+
+    <article class="card">
+      <h2 class="section-title"><span>今日打卡</span><span id="status-help">点击切换状态</span></h2>
+      <div class="habit-list" id="habit-list"></div>
+      <div style="height:12px"></div>
+      <button class="ghost-btn" type="button" onclick="openEditModal()">+ 添加打卡项</button>
+    </article>
+  </section>
+
+  <section id="stats-view" class="content">
+    <article class="card">
+      <h2 class="section-title"><span>近30天复盘</span><span id="stats-range"></span></h2>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-num" id="metric-streak">0</div><div class="metric-label">连续打卡</div></div>
+        <div class="metric"><div class="metric-num" id="metric-avg">0%</div><div class="metric-label">日均完成率</div></div>
+        <div class="metric"><div class="metric-num" id="metric-total">0</div><div class="metric-label">累计完成</div></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2 class="section-title"><span>打卡热力图</span><span>越深越稳定</span></h2>
+      <div class="weekday-row"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="heatmap" id="heatmap"></div>
+    </article>
+
+    <article class="card">
+      <h2 class="section-title"><span>金字塔均衡度</span><span>近30天</span></h2>
+      <div class="layer-list" id="stats-layers"></div>
+      <div class="insight" id="stats-insight"></div>
+    </article>
+
+    <article class="card">
+      <h2 class="section-title"><span>习惯完成榜</span><span>近30天</span></h2>
+      <div class="ranking" id="ranking"></div>
+    </article>
+  </section>
+
+  <section id="share-view" class="content">
+    <article class="share-card" id="share-card">
+      <div class="share-head">
+        <h2 id="share-title">我的今日积累</h2>
+        <p id="share-date"></p>
+      </div>
+      <div class="share-body">
+        <div class="share-rate">
+          <strong id="share-rate">0%</strong>
+          <span id="share-count">已完成 0/0</span>
+        </div>
+        <div class="layer-list" id="share-layers"></div>
+        <div class="share-quote" id="share-quote"></div>
+      </div>
+    </article>
+    <div style="height:14px"></div>
+    <button class="primary-btn" type="button" onclick="refreshShare()">换一句分享文案</button>
+    <div style="height:10px"></div>
+    <button class="ghost-btn" type="button" onclick="showToast('可直接手机截图分享给朋友')">截图分享</button>
+  </section>
+
+  <nav class="bottom-nav" aria-label="底部导航">
+    <button class="nav-btn active" type="button" data-tab="today" onclick="switchTab('today')">
+      <span class="nav-icon">✓</span>今日打卡
+    </button>
+    <button class="nav-btn" type="button" data-tab="stats" onclick="switchTab('stats')">
+      <span class="nav-icon">▦</span>统计
+    </button>
+    <button class="nav-btn" type="button" data-tab="share" onclick="switchTab('share')">
+      <span class="nav-icon">□</span>分享
+    </button>
+  </nav>
+</main>
+
+<div class="modal" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="setup-title">创建我的打卡清单</h2>
+    </div>
+    <p class="setup-copy">先选一个数量，再把任务改成你今天真正想追踪的小行动。每个任务只需要选择一个人生金字塔层级。</p>
+    <div class="field">
+      <label>昵称/名字</label>
+      <input id="setup-profile-name" type="text" placeholder="比如 Wendy、蘑菇头、熊太太">
+    </div>
+    <div class="field">
+      <label>你想追踪几个习惯？</label>
+      <div class="choice-grid">
+        <button class="choice" type="button" onclick="applyPresetCount(4)">4个</button>
+        <button class="choice active" type="button" onclick="applyPresetCount(6)">6个</button>
+        <button class="choice" type="button" onclick="applyPresetCount(8)">8个</button>
+        <button class="choice" type="button" onclick="addEditRow()">自定义</button>
+      </div>
+    </div>
+    <div class="edit-list" id="setup-list"></div>
+    <div style="height:12px"></div>
+    <button class="ghost-btn" type="button" onclick="addEditRow()">+ 添加一个打卡项</button>
+    <div style="height:10px"></div>
+    <button class="ghost-btn" type="button" onclick="importJuneFirstWeek()">导入 6 月第一周历史记录</button>
+    <div style="height:10px"></div>
+    <button class="ghost-btn" type="button" onclick="exportBackup()">导出数据备份</button>
+    <div style="height:10px"></div>
+    <button class="primary-btn" type="button" onclick="saveSetup()">保存并开始打卡</button>
+  </div>
+</div>
+
+<div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="edit-title">我的打卡项目</h2>
+      <button class="close-btn" type="button" onclick="closeEditModal()" aria-label="关闭">×</button>
+    </div>
+    <div class="field">
+      <label>个人信息：昵称/名字</label>
+      <input id="profile-name-input" type="text" placeholder="比如 Wendy、蘑菇头、熊太太">
+    </div>
+    <div class="edit-list" id="edit-list"></div>
+    <div style="height:12px"></div>
+    <button class="ghost-btn" type="button" onclick="addEditRow()">+ 新增打卡项</button>
+    <div style="height:10px"></div>
+    <button class="ghost-btn" type="button" onclick="importJuneFirstWeek()">导入 6 月第一周历史记录</button>
+    <div style="height:10px"></div>
+    <div class="button-row">
+      <button class="ghost-btn" type="button" onclick="exportBackup()">导出备份</button>
+      <button class="ghost-btn" type="button" onclick="document.getElementById('backup-file').click()">导入备份</button>
+    </div>
+    <div style="height:10px"></div>
+    <button class="primary-btn" type="button" onclick="saveEditModal()">保存修改</button>
+  </div>
+</div>
+
+<input id="backup-file" type="file" accept="application/json,.json" style="display:none" onchange="importBackupFile(event)">
+<div class="toast" id="toast"></div>
+
+<script>
+const HABITS_KEY = 'popo_checkin_habits_v1';
+const SETUP_KEY = 'popo_checkin_setup_v1';
+const PROFILE_KEY = 'popo_checkin_profile_v1';
+const VERSION_SEEN_KEY = 'popo_checkin_seen_version';
+const DAY_PREFIX = 'popo_checkin_day_';
+const APP_VERSION = 'v1.1';
+const UPDATE_MESSAGE = '新版已支持修改个人昵称，并可导出/导入数据备份。';
+
+const LAYERS = {
+  foundation: { name: '根基层', desc: '健康/财务', color: '#639922', fill: 'fill-foundation', pill: 'pill-foundation', text: 'foundation' },
+  relationship: { name: '关系层', desc: '家庭/关系', color: '#D4537E', fill: 'fill-relationship', pill: 'pill-relationship', text: 'relationship' },
+  growth: { name: '成长层', desc: '学习/技能', color: '#378ADD', fill: 'fill-growth', pill: 'pill-growth', text: 'growth' },
+  contribution: { name: '贡献层', desc: '分享/助人', color: '#7F77DD', fill: 'fill-contribution', pill: 'pill-contribution', text: 'contribution' }
+};
+
+const LAYER_ORDER = ['contribution', 'growth', 'relationship', 'foundation'];
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+const STATUS_CYCLE = { empty: 'done', done: 'skip', skip: 'rest', rest: 'empty' };
+const STATUS_ICON = { empty: '', done: '✓', skip: '×', rest: '—' };
+const QUOTES = [
+  '今天的小行动，正在给未来的自己铺路。',
+  '不追求完美，只记录真实的积累。',
+  '先保底，再生长。人生金字塔一天一层地稳住。',
+  '能被看见的进步，最容易继续发生。',
+  '今天已经开始了，这就很珍贵。'
+];
+
+const DEFAULT_HABITS = [
+  { name: '运动30min', layer: 'foundation' },
+  { name: '23:00前入睡', layer: 'foundation' },
+  { name: '读书30min', layer: 'growth' },
+  { name: '写作/复盘', layer: 'growth' },
+  { name: '亲子共读', layer: 'relationship' },
+  { name: '感恩日记', layer: 'contribution' },
+  { name: '家务一件小事', layer: 'relationship' },
+  { name: '分享有价值内容', layer: 'contribution' }
+];
+
+const JUNE_FIRST_WEEK_IMPORT = {
+  habits: [
+    { id: 'history_baduanjin', name: '八段锦', layer: 'foundation' },
+    { id: 'history_climb14', name: '爬14楼', layer: 'foundation' },
+    { id: 'history_water', name: '喝2大杯水', layer: 'foundation' },
+    { id: 'history_nutrition', name: '补钙等营养素', layer: 'foundation' },
+    { id: 'history_wakeup', name: '六点半前起床', layer: 'foundation' },
+    { id: 'history_sleep', name: '11点半睡觉', layer: 'foundation' },
+    { id: 'history_ip', name: 'IP经营', layer: 'growth' },
+    { id: 'history_t1000', name: 'T1000目标', layer: 'foundation' },
+    { id: 'history_writing', name: '写作日更', layer: 'growth' },
+    { id: 'history_reading', name: '阅读5分钟', layer: 'growth' },
+    { id: 'history_child', name: '亲自陪伴', layer: 'relationship' }
+  ],
+  days: {
+    '2026-06-01': {
+      history_baduanjin: 'done',
+      history_climb14: 'skip',
+      history_water: 'done',
+      history_nutrition: 'skip',
+      history_wakeup: 'done',
+      history_sleep: 'skip',
+      history_ip: 'done',
+      history_t1000: 'done',
+      history_writing: 'done',
+      history_reading: 'skip',
+      history_child: 'done'
+    },
+    '2026-06-02': {
+      history_baduanjin: 'done',
+      history_climb14: 'done',
+      history_water: 'done',
+      history_nutrition: 'done',
+      history_wakeup: 'done',
+      history_sleep: 'skip',
+      history_ip: 'done',
+      history_t1000: 'done',
+      history_writing: 'done',
+      history_reading: 'skip',
+      history_child: 'done'
+    },
+    '2026-06-03': {
+      history_baduanjin: 'done',
+      history_climb14: 'done',
+      history_water: 'done',
+      history_nutrition: 'done',
+      history_wakeup: 'done',
+      history_sleep: 'done',
+      history_ip: 'done',
+      history_t1000: 'skip',
+      history_writing: 'done',
+      history_reading: 'done',
+      history_child: 'skip'
+    },
+    '2026-06-04': {
+      history_baduanjin: 'done',
+      history_climb14: 'skip',
+      history_water: 'done',
+      history_nutrition: 'done',
+      history_wakeup: 'done',
+      history_sleep: 'done',
+      history_ip: 'done',
+      history_t1000: 'done',
+      history_writing: 'done',
+      history_reading: 'skip',
+      history_child: 'skip'
+    },
+    '2026-06-05': {
+      history_baduanjin: 'done',
+      history_climb14: 'skip',
+      history_water: 'done',
+      history_nutrition: 'done',
+      history_wakeup: 'done',
+      history_sleep: 'skip',
+      history_ip: 'done',
+      history_t1000: 'done',
+      history_writing: 'done',
+      history_reading: 'skip',
+      history_child: 'done'
+    },
+    '2026-06-06': {
+      history_baduanjin: 'done',
+      history_climb14: 'skip',
+      history_water: 'done',
+      history_nutrition: 'done',
+      history_wakeup: 'done',
+      history_sleep: 'done',
+      history_ip: 'done',
+      history_t1000: 'skip',
+      history_writing: 'done',
+      history_reading: 'done',
+      history_child: 'done'
+    },
+    '2026-06-07': {
+      history_baduanjin: 'done',
+      history_climb14: 'skip',
+      history_water: 'done',
+      history_nutrition: 'done',
+      history_wakeup: 'done',
+      history_ip: 'done',
+      history_t1000: 'skip',
+      history_reading: 'done',
+      history_child: 'done'
+    }
+  }
+};
+
+let currentDate = startOfDay(new Date());
+let activeTab = 'today';
+let editDraft = [];
+
+function getProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return {
+      name: (parsed.name || '熊太太').trim() || '熊太太'
+    };
+  } catch (error) {
+    return { name: '熊太太' };
+  }
+}
+
+function saveProfile(profile) {
+  const name = (profile.name || '熊太太').trim() || '熊太太';
+  localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: name }));
+}
+
+function getDisplayName() {
+  return getProfile().name;
+}
+
+function renderChrome() {
+  const name = getDisplayName();
+  document.title = name + ' · 自律打卡';
+  document.getElementById('page-title').textContent =
+    activeTab === 'today' ? name + ' · 自律打卡' : activeTab === 'stats' ? '统计复盘' : '今日分享卡';
+  document.getElementById('page-subtitle').textContent =
+    activeTab === 'today' ? '把梦想落到今天的一小步' : activeTab === 'stats' ? '看见最近30天的真实积累' : '适合截图发给朋友';
+}
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function pad(num) {
+  return String(num).padStart(2, '0');
+}
+
+function dateKey(date) {
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+}
+
+function formatDate(date) {
+  return date.getFullYear() + '.' + pad(date.getMonth() + 1) + '.' + pad(date.getDate());
+}
+
+function addDays(date, days) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
+function uid() {
+  return 'h_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function(ch) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+  });
+}
+
+function loadHabits() {
+  try {
+    const raw = localStorage.getItem(HABITS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveHabits(habits) {
+  localStorage.setItem(HABITS_KEY, JSON.stringify(habits));
+}
+
+function getDayKey(date) {
+  return DAY_PREFIX + dateKey(date);
+}
+
+function loadDay(date) {
+  try {
+    const raw = localStorage.getItem(getDayKey(date));
+    if (!raw) return { date: dateKey(date), statuses: {} };
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.statuses ? parsed : { date: dateKey(date), statuses: {} };
+  } catch (error) {
+    return { date: dateKey(date), statuses: {} };
+  }
+}
+
+function saveDay(date, data) {
+  localStorage.setItem(getDayKey(date), JSON.stringify(data));
+}
+
+function getStatsForDate(date) {
+  const habits = loadHabits();
+  const day = loadDay(date);
+  const total = habits.length;
+  let done = 0;
+  habits.forEach(function(habit) {
+    if (day.statuses[habit.id] === 'done') done++;
+  });
+  return { done: done, total: total, rate: total ? Math.round(done / total * 100) : 0 };
+}
+
+function getLayerStats(date) {
+  const habits = loadHabits();
+  const day = loadDay(date);
+  const stats = {};
+  Object.keys(LAYERS).forEach(function(key) {
+    stats[key] = { done: 0, total: 0, rate: 0 };
+  });
+  habits.forEach(function(habit) {
+    if (!stats[habit.layer]) return;
+    stats[habit.layer].total++;
+    if (day.statuses[habit.id] === 'done') stats[habit.layer].done++;
+  });
+  Object.keys(stats).forEach(function(key) {
+    stats[key].rate = stats[key].total ? Math.round(stats[key].done / stats[key].total * 100) : 0;
+  });
+  return stats;
+}
+
+function renderDate() {
+  const isToday = dateKey(currentDate) === dateKey(new Date());
+  document.getElementById('date-main').textContent = formatDate(currentDate) + ' 周' + WEEKDAYS[currentDate.getDay()];
+  document.getElementById('date-sub').textContent = isToday ? '今天' : '点这里回到今天';
+}
+
+function renderLayerRows(containerId, stats) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = LAYER_ORDER.map(function(key) {
+    const layer = LAYERS[key];
+    const item = stats[key] || { done: 0, total: 0, rate: 0 };
+    return '' +
+      '<div class="layer-row">' +
+        '<div class="layer-name ' + layer.text + '">' + layer.name + '<span class="layer-desc">' + layer.desc + '</span></div>' +
+        '<div class="layer-bar"><div class="layer-bar-fill ' + layer.fill + '" style="width:' + item.rate + '%"></div></div>' +
+        '<div class="layer-num">' + item.done + '/' + item.total + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function renderToday() {
+  const habits = loadHabits();
+  const day = loadDay(currentDate);
+  const overall = getStatsForDate(currentDate);
+  renderDate();
+  document.getElementById('today-rate').textContent = overall.rate + '%';
+  document.getElementById('today-count').textContent = '已完成 ' + overall.done + '/' + overall.total;
+  document.getElementById('today-progress').style.width = overall.rate + '%';
+  renderLayerRows('today-layers', getLayerStats(currentDate));
+
+  const list = document.getElementById('habit-list');
+  if (!habits.length) {
+    list.innerHTML = '<div class="empty-state">还没有打卡项。先添加几个今天真正想追踪的小行动。</div>';
+    return;
+  }
+
+  list.innerHTML = habits.map(function(habit) {
+    const layer = LAYERS[habit.layer] || LAYERS.growth;
+    const status = day.statuses[habit.id] || 'empty';
+    return '' +
+      '<button class="habit-item ' + status + '" type="button" onclick="toggleHabit(\'' + habit.id + '\')">' +
+        '<span class="status-box">' + STATUS_ICON[status] + '</span>' +
+        '<span class="habit-title">' +
+          '<span class="habit-name">' + escapeHtml(habit.name) + '</span>' +
+          '<span class="habit-hint">' + statusText(status) + '</span>' +
+        '</span>' +
+        '<span class="layer-pill ' + layer.pill + '">' + layer.name + '</span>' +
+      '</button>';
+  }).join('');
+}
+
+function statusText(status) {
+  if (status === 'done') return '已完成';
+  if (status === 'skip') return '今天跳过';
+  if (status === 'rest') return '休息日';
+  return '未打卡';
+}
+
+function toggleHabit(id) {
+  const day = loadDay(currentDate);
+  const current = day.statuses[id] || 'empty';
+  const next = STATUS_CYCLE[current] || 'done';
+  if (next === 'empty') delete day.statuses[id];
+  else day.statuses[id] = next;
+  saveDay(currentDate, day);
+  renderActiveTab();
+}
+
+function shiftDate(offset) {
+  currentDate = addDays(currentDate, offset);
+  renderActiveTab();
+}
+
+function goToday() {
+  currentDate = startOfDay(new Date());
+  renderActiveTab();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.content').forEach(function(view) {
+    view.classList.toggle('active', view.id === tab + '-view');
+  });
+  document.querySelectorAll('.nav-btn').forEach(function(button) {
+    button.classList.toggle('active', button.dataset.tab === tab);
+  });
+  renderChrome();
+  renderActiveTab();
+}
+
+function renderActiveTab() {
+  if (activeTab === 'today') renderToday();
+  if (activeTab === 'stats') renderStats();
+  if (activeTab === 'share') renderShare();
+}
+
+function getRecentDays(count) {
+  const days = [];
+  for (let i = count - 1; i >= 0; i--) {
+    days.push(addDays(startOfDay(new Date()), -i));
+  }
+  return days;
+}
+
+function hasDayRecord(day) {
+  return day && day.statuses && Object.keys(day.statuses).length > 0;
+}
+
+function calcStreak() {
+  let streak = 0;
+  let date = startOfDay(new Date());
+  for (let i = 0; i < 365; i++) {
+    const stats = getStatsForDate(date);
+    if (stats.done > 0) {
+      streak++;
+      date = addDays(date, -1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function renderStats() {
+  const days = getRecentDays(30);
+  const habits = loadHabits();
+  let rateSum = 0;
+  let recordedDayCount = 0;
+  let totalDone = 0;
+  const layerRates = {};
+  const habitDone = {};
+  const habitTotal = {};
+
+  Object.keys(LAYERS).forEach(function(key) {
+    layerRates[key] = { rateSum: 0, days: 0, done: 0, total: 0, rate: 0 };
+  });
+  habits.forEach(function(habit) {
+    habitDone[habit.id] = 0;
+    habitTotal[habit.id] = 0;
+  });
+
+  days.forEach(function(date) {
+    const stats = getStatsForDate(date);
+    const day = loadDay(date);
+    const hasRecord = hasDayRecord(day);
+    if (hasRecord) {
+      rateSum += stats.rate;
+      recordedDayCount++;
+    }
+    totalDone += stats.done;
+    const layerStats = getLayerStats(date);
+    Object.keys(LAYERS).forEach(function(key) {
+      if (hasRecord) {
+        layerRates[key].rateSum += layerStats[key].rate;
+        layerRates[key].days++;
+      }
+      layerRates[key].done += layerStats[key].done;
+      layerRates[key].total += layerStats[key].total;
+    });
+    habits.forEach(function(habit) {
+      habitTotal[habit.id]++;
+      if (day.statuses[habit.id] === 'done') habitDone[habit.id]++;
+    });
+  });
+
+  Object.keys(LAYERS).forEach(function(key) {
+    const item = layerRates[key];
+    item.rate = item.days ? Math.round(item.rateSum / item.days) : 0;
+  });
+
+  document.getElementById('stats-range').textContent = '有记录 ' + recordedDayCount + ' 天';
+  document.getElementById('metric-streak').textContent = calcStreak() + '天';
+  document.getElementById('metric-avg').textContent = (recordedDayCount ? Math.round(rateSum / recordedDayCount) : 0) + '%';
+  document.getElementById('metric-total').textContent = totalDone;
+
+  document.getElementById('heatmap').innerHTML = days.map(function(date) {
+    const stats = getStatsForDate(date);
+    return '<div class="heat-cell" style="background:' + heatColor(stats.rate) + '" title="' + dateKey(date) + ' ' + stats.rate + '%">' + date.getDate() + '</div>';
+  }).join('');
+
+  renderLayerRows('stats-layers', layerRates);
+  renderInsight(layerRates);
+
+  const ranking = habits.map(function(habit) {
+    const rate = habitTotal[habit.id] ? Math.round(habitDone[habit.id] / habitTotal[habit.id] * 100) : 0;
+    return { name: habit.name, rate: rate };
+  }).sort(function(a, b) {
+    return b.rate - a.rate;
+  }).slice(0, 5);
+
+  document.getElementById('ranking').innerHTML = ranking.length ? ranking.map(function(item) {
+    return '<div class="rank-row"><div class="rank-name">' + escapeHtml(item.name) + '</div><div class="rank-score">' + item.rate + '%</div></div>';
+  }).join('') : '<div class="empty-state">开始打卡后，这里会出现你的习惯完成榜。</div>';
+}
+
+function heatColor(rate) {
+  if (rate <= 0) return '#EDE4D2';
+  if (rate <= 25) return '#E8D5A3';
+  if (rate <= 50) return '#D8B764';
+  if (rate <= 75) return '#9FC36D';
+  return '#639922';
+}
+
+function renderInsight(layerRates) {
+  const keys = Object.keys(LAYERS);
+  const sorted = keys.slice().sort(function(a, b) {
+    return layerRates[a].rate - layerRates[b].rate;
+  });
+  const weakest = sorted[0];
+  const strongest = sorted[sorted.length - 1];
+  document.getElementById('stats-insight').textContent =
+    LAYERS[strongest].name + '最稳定，' + LAYERS[weakest].name + '可以安排一个更轻量的小动作。';
+}
+
+function renderShare() {
+  const overall = getStatsForDate(currentDate);
+  document.getElementById('share-title').textContent = getDisplayName() + '的今日积累';
+  document.getElementById('share-date').textContent = formatDate(currentDate) + ' 周' + WEEKDAYS[currentDate.getDay()];
+  document.getElementById('share-rate').textContent = overall.rate + '%';
+  document.getElementById('share-count').textContent = '已完成 ' + overall.done + '/' + overall.total;
+  renderLayerRows('share-layers', getLayerStats(currentDate));
+  if (!document.getElementById('share-quote').textContent) refreshShare();
+}
+
+function refreshShare() {
+  const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  document.getElementById('share-quote').textContent = quote;
+}
+
+function buildDefaultHabits(count) {
+  return DEFAULT_HABITS.slice(0, count).map(function(item) {
+    return { id: uid(), name: item.name, layer: item.layer };
+  });
+}
+
+function applyPresetCount(count) {
+  document.querySelectorAll('.choice').forEach(function(button) {
+    button.classList.toggle('active', button.textContent.indexOf(String(count)) === 0);
+  });
+  editDraft = buildDefaultHabits(count);
+  renderEditDraft();
+}
+
+function openSetup() {
+  editDraft = buildDefaultHabits(6);
+  renderEditDraft();
+  document.getElementById('setup-profile-name').value = getDisplayName();
+  document.getElementById('setup-modal').classList.add('show');
+}
+
+function saveSetup() {
+  const habits = collectDraftFromDom('setup-list');
+  if (!habits.length) {
+    showToast('至少保留一个打卡项');
+    return;
+  }
+  saveProfile({ name: document.getElementById('setup-profile-name').value });
+  saveHabits(habits);
+  localStorage.setItem(SETUP_KEY, '1');
+  document.getElementById('setup-modal').classList.remove('show');
+  renderChrome();
+  renderActiveTab();
+  showToast('打卡清单已保存');
+}
+
+function openEditModal() {
+  editDraft = loadHabits();
+  if (!editDraft.length) editDraft = buildDefaultHabits(6);
+  renderEditDraft('edit-list');
+  document.getElementById('profile-name-input').value = getDisplayName();
+  document.getElementById('edit-modal').classList.add('show');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('show');
+}
+
+function saveEditModal() {
+  const habits = collectDraftFromDom('edit-list');
+  if (!habits.length) {
+    showToast('至少保留一个打卡项');
+    return;
+  }
+  saveProfile({ name: document.getElementById('profile-name-input').value });
+  saveHabits(habits);
+  closeEditModal();
+  renderChrome();
+  renderActiveTab();
+  showToast('打卡项目已更新');
+}
+
+function collectDraftFromDom(listId) {
+  const container = document.getElementById(listId);
+  const rows = container.querySelectorAll('.edit-item');
+  const habits = [];
+  rows.forEach(function(row) {
+    const id = row.dataset.id || uid();
+    const name = row.querySelector('input').value.trim();
+    const layer = row.querySelector('select').value;
+    if (name) habits.push({ id: id, name: name, layer: layer });
+  });
+  return habits;
+}
+
+function addEditRow() {
+  const activeModal = document.getElementById('setup-modal').classList.contains('show') ? 'setup-list' : 'edit-list';
+  const current = collectDraftFromDom(activeModal);
+  current.push({ id: uid(), name: '', layer: 'foundation' });
+  editDraft = current;
+  renderEditDraft(activeModal);
+}
+
+function deleteEditRow(id) {
+  const activeModal = document.getElementById('setup-modal').classList.contains('show') ? 'setup-list' : 'edit-list';
+  editDraft = collectDraftFromDom(activeModal).filter(function(item) {
+    return item.id !== id;
+  });
+  renderEditDraft(activeModal);
+}
+
+function renderEditDraft(targetId) {
+  const listId = targetId || 'setup-list';
+  const container = document.getElementById(listId);
+  container.innerHTML = editDraft.map(function(item) {
+    return '' +
+      '<div class="edit-item" data-id="' + item.id + '">' +
+        '<input type="text" value="' + escapeHtml(item.name) + '" placeholder="任务名称">' +
+        '<select>' + layerOptions(item.layer) + '</select>' +
+        '<button class="delete-btn" type="button" onclick="deleteEditRow(\'' + item.id + '\')">×</button>' +
+      '</div>';
+  }).join('');
+}
+
+function layerOptions(current) {
+  return Object.keys(LAYERS).map(function(key) {
+    return '<option value="' + key + '"' + (key === current ? ' selected' : '') + '>' + LAYERS[key].name + '</option>';
+  }).join('');
+}
+
+function importJuneFirstWeek() {
+  const message = '导入会把当前打卡项目替换为 6 月第一周表格里的项目，并写入 2026-06-01 到 2026-06-07 的记录。分类只使用人生金字塔四层。确定导入吗？';
+  if (!window.confirm(message)) return;
+
+  const setupNameInput = document.getElementById('setup-profile-name');
+  const editNameInput = document.getElementById('profile-name-input');
+  if (setupNameInput && document.getElementById('setup-modal').classList.contains('show')) {
+    saveProfile({ name: setupNameInput.value });
+  } else if (editNameInput && document.getElementById('edit-modal').classList.contains('show')) {
+    saveProfile({ name: editNameInput.value });
+  }
+  saveHabits(JUNE_FIRST_WEEK_IMPORT.habits);
+  Object.keys(JUNE_FIRST_WEEK_IMPORT.days).forEach(function(dayKey) {
+    localStorage.setItem(DAY_PREFIX + dayKey, JSON.stringify({
+      date: dayKey,
+      statuses: JUNE_FIRST_WEEK_IMPORT.days[dayKey]
+    }));
+  });
+  localStorage.setItem(SETUP_KEY, '1');
+
+  document.getElementById('setup-modal').classList.remove('show');
+  document.getElementById('edit-modal').classList.remove('show');
+  currentDate = startOfDay(new Date(2026, 5, 7));
+  activeTab = 'today';
+  switchTab('today');
+  showToast('已导入 6 月第一周记录');
+}
+
+function collectBackupData() {
+  const days = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.indexOf(DAY_PREFIX) === 0) {
+      try {
+        days[key.replace(DAY_PREFIX, '')] = JSON.parse(localStorage.getItem(key));
+      } catch (error) {
+        days[key.replace(DAY_PREFIX, '')] = localStorage.getItem(key);
+      }
+    }
+  }
+  return {
+    app: 'popo_checkin',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    profile: getProfile(),
+    habits: loadHabits(),
+    setupDone: localStorage.getItem(SETUP_KEY) === '1',
+    days: days
+  };
+}
+
+function exportBackup() {
+  const backup = collectBackupData();
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = getDisplayName() + '_自律打卡备份_' + dateKey(new Date()) + '.json';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  showToast('已导出数据备份');
+}
+
+function importBackupFile(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(loadEvent) {
+    try {
+      const backup = JSON.parse(loadEvent.target.result);
+      if (!backup || backup.app !== 'popo_checkin' || !Array.isArray(backup.habits) || !backup.days) {
+        throw new Error('invalid backup');
+      }
+      if (!window.confirm('导入备份会覆盖当前本地打卡项目和历史记录。确定导入吗？')) return;
+
+      const removeKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key === HABITS_KEY || key === SETUP_KEY || key === PROFILE_KEY || (key && key.indexOf(DAY_PREFIX) === 0)) {
+          removeKeys.push(key);
+        }
+      }
+      removeKeys.forEach(function(key) { localStorage.removeItem(key); });
+
+      if (backup.profile && backup.profile.name) saveProfile(backup.profile);
+      saveHabits(backup.habits);
+      localStorage.setItem(SETUP_KEY, backup.setupDone ? '1' : '1');
+      Object.keys(backup.days).forEach(function(dayKey) {
+        const dayData = backup.days[dayKey];
+        localStorage.setItem(DAY_PREFIX + dayKey, JSON.stringify(dayData));
+      });
+
+      document.getElementById('setup-modal').classList.remove('show');
+      document.getElementById('edit-modal').classList.remove('show');
+      currentDate = startOfDay(new Date());
+      renderChrome();
+      switchTab('today');
+      showToast('备份已导入');
+    } catch (error) {
+      showToast('备份文件无法识别');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  window.clearTimeout(showToast.timer);
+  showToast.timer = window.setTimeout(function() {
+    toast.classList.remove('show');
+  }, 1800);
+}
+
+function showUpdateNoticeIfNeeded() {
+  const seenVersion = localStorage.getItem(VERSION_SEEN_KEY);
+  if (seenVersion === APP_VERSION) return;
+  localStorage.setItem(VERSION_SEEN_KEY, APP_VERSION);
+  window.setTimeout(function() {
+    showToast('已更新到 ' + APP_VERSION + '：' + UPDATE_MESSAGE);
+  }, 500);
+}
+
+function boot() {
+  renderChrome();
+  if (!localStorage.getItem(SETUP_KEY) || !loadHabits().length) {
+    openSetup();
+  }
+  showUpdateNoticeIfNeeded();
+  renderToday();
+}
+
+boot();
+</script>
+</body>
+</html>
